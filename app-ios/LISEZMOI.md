@@ -31,6 +31,12 @@ mobilmachine/
     └── balades-moto/
 ```
 
+**Le plus simple : depuis Machina Studio.** À l'étape 5, cliquez sur **« Générer l'application »**.
+- Avec **Chrome ou Edge**, et `MachinaStudio.html` ouvert sur votre Mac : la première fois, le Studio vous demande de choisir le dossier `Documents/mobilmachine`. Il écrit ensuite l'app directement dans `applications/<nom-de-votre-app>`. Ouvrez ce dossier et double-cliquez sur `Machina.xcodeproj`.
+- Avec **Safari** (ou la page en ligne) : le Studio télécharge `<nom-de-votre-app>.zip`, que Safari décompresse tout seul. Déplacez le dossier obtenu dans `mobilmachine/applications`, puis double-cliquez sur `Machina.xcodeproj`.
+
+**Autre méthode, avec le fichier à double-cliquer :**
+
 1. Dans Machina Studio, étape 5 : **Télécharger config.json**. Le fichier arrive dans Téléchargements.
 2. Dans le Finder, ouvrez `mobilmachine` et **double-cliquez sur « Nouvelle app.command »**. Il prend le `config.json` le plus récent de Téléchargements, crée le dossier `applications/<nom-de-votre-app>`, y copie toute l'app modèle, met votre configuration au bon endroit, puis **ouvre l'app dans Xcode**.
 3. Si vous refaites la même app (même nom) plus tard, son dossier est **mis à jour** : nouvelle configuration et code à jour, en gardant vos réglages Xcode (Team, signature) et votre icône.

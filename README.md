@@ -33,4 +33,4 @@ Prérequis : PHP 7.4 ou plus, WordPress 6.0 ou plus, site en HTTPS.
 
 ## L'app iPhone
 
-Sur votre Mac, double-cliquez sur **« Nouvelle app.command »** : il copie l'app modèle dans `applications/<nom-de-l-app>/`, y met votre `config.json` (le plus récent de Téléchargements) et ouvre Xcode. Ensuite ▶ pour la lancer, et *Product > Archive* pour créer le `.ipa`. Détails : `app-ios/LISEZMOI.md`.
+Dans Machina Studio, étape 5 : **« Générer l'application »** crée le dossier de l'app (écriture directe avec Chrome ou Edge, sinon un zip). Ou, sur votre Mac, double-cliquez sur **« Nouvelle app.command »** : il copie l'app modèle dans `applications/<nom-de-l-app>/`, y met votre `config.json` (le plus récent de Téléchargements) et ouvre Xcode. Ensuite ▶ pour la lancer, et *Product > Archive* pour créer le `.ipa`. Détails : `app-ios/LISEZMOI.md`.
