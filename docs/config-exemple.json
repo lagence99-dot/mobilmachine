@@ -1,0 +1,177 @@
+{
+  "format": "machina-config",
+  "version": 2,
+  "app": {
+    "nom": "Balades Moto",
+    "identifiant": "fr.exemple.baladesmoto",
+    "couleurPrincipale": "#D42A24",
+    "apparence": "auto"
+  },
+  "design": {
+    "style": "magazine",
+    "typographie": {
+      "ios": "Helvetica Neue Light",
+      "android": "sans-serif-light (Roboto Light)",
+      "repli": "Arial"
+    },
+    "graisseTitres": 300,
+    "images": "pleine largeur",
+    "coins": 0,
+    "couleurs": "monochrome (noir sur blanc, inversé en mode sombre)",
+    "rubriques": "barre horizontale en haut des actualités",
+    "article": {
+      "chapo": true,
+      "auteur": true,
+      "aLireEgalement": 4
+    }
+  },
+  "icone": {
+    "glyphe": "bike",
+    "ios": {
+      "format": "Icon Composer (couches)",
+      "variantes": [
+        "defaut",
+        "sombre",
+        "transparente",
+        "teintee"
+      ]
+    },
+    "android": {
+      "adaptative": true,
+      "coucheMonochrome": true
+    }
+  },
+  "plateformes": {
+    "ios": {
+      "sdk": "iOS 26 (Xcode 26)",
+      "versionMinimale": "17.0",
+      "design": "Liquid Glass",
+      "navigation": "SwiftUI TabView + NavigationStack",
+      "grandEcran": "barre latérale (sidebarAdaptable)"
+    },
+    "android": {
+      "targetSdk": 36,
+      "minSdk": 26,
+      "design": "Material 3 Expressive",
+      "bordABord": true,
+      "retourPredictif": true,
+      "grandEcran": "rail de navigation à partir de 600 dp"
+    }
+  },
+  "navigation": {
+    "type": "onglets",
+    "ongletsVisibles": 4
+  },
+  "permissions": {
+    "localisation": {
+      "ios": "NSLocationWhenInUseUsageDescription",
+      "android": "ACCESS_FINE_LOCATION",
+      "message": "Balades Moto utilise votre position pour afficher les lieux proches."
+    }
+  },
+  "ecrans": [
+    {
+      "id": "s1",
+      "type": "actus",
+      "titre": "Actualités",
+      "icone": "news",
+      "fluxType": "wordpress",
+      "fluxSource": "https://exemple-moto.fr",
+      "nombreArticles": 20,
+      "rafraichissementMinutes": 30
+    },
+    {
+      "id": "s2",
+      "type": "liste",
+      "titre": "Balades",
+      "icone": "bike",
+      "elements": [
+        {
+          "titre": "Route des Crêtes",
+          "detail": "Vosges · 142 km"
+        },
+        {
+          "titre": "Gorges du Verdon",
+          "detail": "Provence · 180 km"
+        },
+        {
+          "titre": "Col de la Faucille",
+          "detail": "Jura · 96 km"
+        },
+        {
+          "titre": "Corniche d’Or",
+          "detail": "Var · 64 km"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "autour",
+      "titre": "Autour de moi",
+      "icone": "pin",
+      "rayonKm": 25,
+      "lieux": [
+        {
+          "nom": "Garage Moto Sud",
+          "lat": 43.7,
+          "lng": 7.26
+        },
+        {
+          "nom": "Station Total",
+          "lat": 43.69,
+          "lng": 7.24
+        },
+        {
+          "nom": "Relais Motards",
+          "lat": 43.72,
+          "lng": 7.29
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "evenements",
+      "titre": "Agenda",
+      "icone": "calendar",
+      "evenements": [
+        {
+          "date": "2027-03-14",
+          "titre": "Salon de la moto",
+          "lieu": "Lyon"
+        },
+        {
+          "date": "2027-04-05",
+          "titre": "Balade de printemps",
+          "lieu": "Annecy"
+        },
+        {
+          "date": "2027-05-22",
+          "titre": "Journée circuit",
+          "lieu": "Le Castellet"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "contact",
+      "titre": "Contact",
+      "icone": "mail",
+      "texte": "Une question, une balade à proposer ? Écrivez-nous.",
+      "mail": "contact@exemple-moto.fr",
+      "tel": "+33 4 00 00 00 00",
+      "adresse": "12 avenue des Motards, 06000 Nice"
+    },
+    {
+      "id": "s6",
+      "type": "galerie",
+      "titre": "En images",
+      "icone": "image",
+      "images": [
+        "https://exemple-moto.fr/img/1.jpg",
+        "https://exemple-moto.fr/img/2.jpg",
+        "https://exemple-moto.fr/img/3.jpg",
+        "https://exemple-moto.fr/img/4.jpg"
+      ]
+    }
+  ]
+}

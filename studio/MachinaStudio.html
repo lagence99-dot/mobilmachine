@@ -1,0 +1,1203 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Machina Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: atelier à deux colonnes — l'établi (réglages) à gauche, le téléphone témoin collé à droite. */
+:root{
+  --bg:#F3F4F7; --panel:#FFFFFF; --ink:#151821; --muted:#5D6374; --line:#DDE0E8; --soft:#ECEEF3;
+  --accent:#2F55E4; --accent-ink:#FFFFFF; --ok:#1E8A4C; --warn:#B26A00; --err:#C2352B;
+  --frame:#1B1E26; --ph-bg:#FFFFFF; --ph-fg:#111318; --ph-muted:#6B7080; --ph-card:#F2F3F6; --ph-line:#E3E5EA;
+  --ph-bg-d:#0F1115; --ph-fg-d:#F2F3F6; --ph-muted-d:#9298A6; --ph-card-d:#1C1F26; --ph-line-d:#2A2E37;
+  --f-display:"Bricolage Grotesque", "Manrope", system-ui, sans-serif;
+  --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1116; --panel:#171A21; --ink:#E9EBF1; --muted:#9AA0AF; --line:#2A2E38; --soft:#1F232B;
+  --accent:#6F8BFF; --accent-ink:#0B0F1E; --ok:#4CC27E; --warn:#E3A13B; --err:#F07468; --frame:#000000; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1116; --panel:#171A21; --ink:#E9EBF1; --muted:#9AA0AF; --line:#2A2E38; --soft:#1F232B;
+  --accent:#6F8BFF; --accent-ink:#0B0F1E; --ok:#4CC27E; --warn:#E3A13B; --err:#F07468; --frame:#000000; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-weight:700;font-size:30px;letter-spacing:-.02em;margin:0;line-height:1.1}
+h1 small{display:block;font-family:var(--f-body);font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:6px}
+.badge{font-family:var(--f-mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+@media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static!important}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card h2{font-family:var(--f-display);font-size:18px;font-weight:700;margin:0;display:flex;align-items:baseline;gap:10px;text-wrap:balance}
+.card h2 .step{font-family:var(--f-mono);font-size:11px;color:var(--accent);font-weight:500;text-transform:uppercase;letter-spacing:.08em}
+.hint{color:var(--muted);font-size:13px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.row>.f{flex:1 1 180px;min-width:0}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+input[type=text],input[type=url],input[type=email],input[type=tel],input[type=number],select,textarea{
+  font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;min-width:0}
+textarea{min-height:88px;resize:vertical;font-family:var(--f-mono);font-size:12.5px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=color]{width:44px;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:3px;cursor:pointer}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;font-weight:600}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted);padding:6px 8px}
+button.ghost:hover{color:var(--ink);background:var(--soft)}
+.navopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.navopt{text-align:left;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;font-weight:500}
+.navopt b{font-size:14px}
+.navopt span{font-size:12.5px;color:var(--muted);font-weight:500}
+.navopt em{font-style:normal;font-family:var(--f-mono);font-size:10.5px;color:var(--muted)}
+.navopt[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.navopt .tag{align-self:flex-start;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ok)}
+.navopt .tag.w{color:var(--warn)}
+.screens{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.scr-item{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.scr-item[aria-current=true]{border-color:var(--accent);background:var(--panel);box-shadow:inset 3px 0 0 var(--accent)}
+.scr-item .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--soft);color:var(--ink);flex:none}
+.scr-item .nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.scr-item .nm b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scr-item .nm span{font-size:12px;color:var(--muted)}
+.scr-item .pos{font-family:var(--f-mono);font-size:11px;color:var(--muted);width:18px;text-align:center}
+.typepick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.typepick button{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px;text-align:left}
+.editor{border-top:1px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:500}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.checks li{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding:8px 10px;border-radius:9px;background:var(--bg)}
+.checks li i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--ok)}
+.checks li.warn i{background:var(--warn)} .checks li.err i{background:var(--err)}
+.checks li.err{box-shadow:inset 0 0 0 1px var(--err)}
+.score{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+pre.json{margin:0;max-height:320px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:var(--f-mono);font-size:12px;line-height:1.55;white-space:pre}
+.side{position:sticky;top:max(16px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:12px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel);gap:2px}
+.seg button{border:0;padding:5px 10px;font-size:12.5px;border-radius:7px;background:transparent;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+
+/* ---------- Téléphone témoin ---------- */
+.phone{--a:#E0302A;--pbg:var(--ph-bg);--pfg:var(--ph-fg);--pmu:var(--ph-muted);--pcard:var(--ph-card);--pline:var(--ph-line);
+  width:300px;max-width:100%;height:620px;border-radius:46px;border:10px solid var(--frame);background:var(--pbg);color:var(--pfg);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;font-family:-apple-system,"SF Pro Text",Roboto,var(--f-body);font-size:13px;box-shadow:0 24px 50px -20px rgba(10,14,30,.35)}
+.phone.dark{--pbg:var(--ph-bg-d);--pfg:var(--ph-fg-d);--pmu:var(--ph-muted-d);--pcard:var(--ph-card-d);--pline:var(--ph-line-d)}
+.p-status{height:38px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:600}
+.phone.ios .p-status::after{content:"";position:absolute;left:50%;top:8px;transform:translateX(-50%);width:84px;height:24px;border-radius:14px;background:#000}
+.phone.android .p-status::after{content:"";position:absolute;left:50%;top:12px;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:#000}
+.p-bar{flex:none;padding:4px 16px 10px;display:flex;flex-direction:column;gap:2px}
+.p-bar .tools{display:flex;align-items:center;justify-content:space-between;min-height:30px;color:var(--a)}
+.p-bar .tools button{background:none;border:0;padding:4px;color:inherit;display:flex;align-items:center;gap:2px;font-weight:500;font-size:14px}
+.p-bar h3{margin:0;font-size:27px;font-weight:700;letter-spacing:-.01em;line-height:1.15;color:var(--pfg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone.android .p-bar{flex-direction:row;align-items:center;gap:8px;padding:6px 10px 10px}
+.phone.android .p-bar h3{font-size:20px;font-weight:500;flex:1}
+.phone.android .p-bar .tools{min-height:0}
+.p-body{flex:1;overflow:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.p-body::-webkit-scrollbar{display:none}
+.p-tabs{flex:none;display:flex;justify-content:space-around;border-top:1px solid var(--pline);padding:6px 4px 20px;background:var(--pbg)}
+.p-tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:500;color:var(--pmu);padding:2px 0;flex:1;min-width:0;border-radius:0}
+.p-tabs button span.l{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-tabs button[aria-selected=true]{color:var(--a)}
+.phone.android .p-tabs{border-top:0;background:var(--pcard);padding:10px 4px 18px}
+.phone.android .p-tabs button .pill{padding:3px 16px;border-radius:999px;display:grid;place-items:center}
+.phone.android .p-tabs button[aria-selected=true]{color:var(--pfg)}
+.phone.android .p-tabs button[aria-selected=true] .pill{background:color-mix(in srgb,var(--a) 22%,transparent)}
+.p-home-ind{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:110px;height:4px;border-radius:3px;background:var(--pfg);opacity:.85}
+.pc{background:var(--pcard);border-radius:14px;padding:12px}
+.pl{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--pline)}
+.pl:last-child{border-bottom:0}
+.pl .t{flex:1;min-width:0}
+.pl .t b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .t small{color:var(--pmu);font-size:11.5px}
+.pl svg.ch{color:var(--pmu);flex:none}
+.pgroup{background:var(--pcard);border-radius:14px;padding:0 12px}
+.ph{border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 70%,#000),color-mix(in srgb,var(--a) 30%,var(--pcard)));color:#fff;display:flex;align-items:flex-end;padding:12px;font-size:11px;font-family:var(--f-mono);min-height:120px;overflow:hidden;word-break:break-all}
+.pbtn{background:var(--a);color:#fff;border:0;border-radius:12px;padding:11px;font-weight:600;font-size:13.5px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.pbtn.sec{background:var(--pcard);color:var(--a)}
+.psearch{display:flex;align-items:center;gap:6px;background:var(--pcard);border-radius:11px;padding:8px 10px;color:var(--pmu)}
+.ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ptile{background:var(--pcard);border:0;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:18px;color:var(--pfg);font-weight:600;font-size:13px;text-align:left}
+.ptile .i{width:34px;height:34px;border-radius:10px;background:var(--a);color:#fff;display:grid;place-items:center}
+.pmap{position:relative;height:210px;border-radius:14px;overflow:hidden;background:
+  repeating-linear-gradient(0deg,transparent 0 34px,var(--pline) 34px 35px),repeating-linear-gradient(90deg,transparent 0 34px,var(--pline) 34px 35px),var(--pcard)}
+.pmap .road{position:absolute;inset:auto -10% 40% -10%;height:10px;background:var(--pbg);transform:rotate(-14deg)}
+.pmap .pin{position:absolute;transform:translate(-50%,-100%);color:var(--a)}
+.pmap .me{position:absolute;left:50%;top:55%;width:14px;height:14px;border-radius:50%;background:#2F7BF6;border:3px solid #fff;box-shadow:0 0 0 10px rgba(47,123,246,.2)}
+.pdate{width:42px;flex:none;text-align:center;border-radius:10px;background:var(--pcard);padding:4px 0;line-height:1.1}
+.pdate b{display:block;font-size:16px;color:var(--a)} .pdate small{font-size:10px;text-transform:uppercase;color:var(--pmu)}
+.pgal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pgal .ph{min-height:96px;border-radius:10px}
+.alpha{position:absolute;right:4px;top:150px;display:flex;flex-direction:column;font-size:9px;font-weight:700;color:var(--a);gap:1px}
+.pdrawer{position:absolute;inset:0;z-index:5;display:flex}
+.pdrawer .sheet{width:78%;background:var(--pbg);height:100%;padding:56px 12px 20px;display:flex;flex-direction:column;gap:2px;box-shadow:8px 0 30px rgba(0,0,0,.25)}
+.pdrawer .sheet b.app{font-size:18px;padding:0 10px 12px}
+.pdrawer .sheet button{background:none;border:0;display:flex;gap:12px;align-items:center;padding:11px 10px;border-radius:999px;color:var(--pfg);font-weight:500;font-size:13.5px;text-align:left}
+.pdrawer .sheet button[aria-selected=true]{background:color-mix(in srgb,var(--a) 18%,transparent);color:var(--pfg)}
+.pdrawer .scrim{flex:1;background:rgba(0,0,0,.35);border:0;border-radius:0}
+/* iOS 26 · Liquid Glass : barre d'onglets flottante en verre, boutons en capsules */
+.phone.ios .p-body{padding-bottom:96px}
+.phone.ios .p-tabs,.p-searchtab{position:absolute;bottom:22px;border:1px solid color-mix(in srgb,var(--pfg) 12%,transparent);
+  background:color-mix(in srgb,var(--pbg) 60%,transparent);backdrop-filter:blur(18px) saturate(1.8);-webkit-backdrop-filter:blur(18px) saturate(1.8);box-shadow:0 10px 26px -10px rgba(0,0,0,.35);z-index:3}
+.phone.ios .p-tabs{left:12px;right:12px;border-radius:32px;padding:5px;gap:2px}
+.phone.ios .p-tabs.hasSearch{right:70px}
+.phone.ios .p-tabs button{border-radius:26px;padding:5px 0}
+.phone.ios .p-tabs button[aria-selected=true]{background:color-mix(in srgb,var(--pfg) 9%,transparent)}
+.p-searchtab{right:12px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--pfg);padding:0}
+.p-searchtab[aria-selected=true]{color:var(--a)}
+.phone.ios .p-bar .tools button.glass{width:36px;height:36px;border-radius:50%;justify-content:center;color:var(--pfg);
+  background:color-mix(in srgb,var(--pfg) 7%,transparent);border:1px solid color-mix(in srgb,var(--pfg) 11%,transparent)}
+/* Grand écran / pliable ouvert : rail (Android) ou barre latérale (iOS) */
+.grid.wide{grid-template-columns:minmax(0,1fr) 560px}
+@media (max-width:1100px){.grid.wide{grid-template-columns:minmax(0,1fr)}}
+.phone.wide{width:540px;height:560px;border-radius:34px}
+.phone.wide .p-body{padding-bottom:16px}
+.phone.wide .ptiles{grid-template-columns:repeat(3,1fr)}
+.p-split{flex:1;display:flex;min-height:0}
+.p-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.p-rail{flex:none;display:flex;flex-direction:column;gap:3px;padding:8px;overflow:auto}
+.p-rail button{background:none;border:0;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;color:var(--pfg);font-weight:500;font-size:12.5px;text-align:left}
+.p-rail button span{color:var(--a)} .p-rail button span+span{color:inherit}
+.p-rail button[aria-selected=true]{background:color-mix(in srgb,var(--a) 16%,transparent)}
+.phone.ios .p-rail{width:168px;margin:4px 0 12px 10px;border-radius:24px;border:1px solid color-mix(in srgb,var(--pfg) 10%,transparent);background:color-mix(in srgb,var(--pcard) 70%,transparent)}
+.phone.android .p-rail{width:86px;background:var(--pcard);padding-top:14px}
+.phone.android .p-rail button{flex-direction:column;gap:3px;font-size:10.5px;text-align:center;padding:7px 2px;border-radius:16px}
+/* Icône de l'app : variantes iOS 26 et Android */
+.icons{display:flex;flex-wrap:wrap;gap:12px}
+.icons figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);width:62px;text-align:center}
+.appic{width:54px;height:54px;border-radius:13px;display:grid;place-items:center;position:relative;overflow:hidden}
+.appic.round{border-radius:50%}
+.norms{display:flex;flex-direction:column;gap:14px}
+.norms h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.norms ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.norms li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;font-size:13px;padding:8px 10px;border-radius:9px;background:var(--bg)}
+.norms li b{font-weight:600}
+.chip{font-family:var(--f-mono);font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;color:var(--ok)}
+.chip.v{color:var(--warn)}
+/* Page web : aperçu réel en largeur mobile (390 px) mis à l'échelle */
+.phone .p-body:has(.pweb){padding:0;overflow:hidden}
+.pweb{flex:1;display:flex;flex-direction:column;min-height:0;gap:6px}
+.purl{margin:0 12px;display:flex;align-items:center;gap:6px;background:var(--pcard);border-radius:11px;padding:7px 10px;color:var(--pmu);font-size:12px}
+.purl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--pfg);text-align:center}
+.purl a{color:var(--a);display:flex}
+.pframe{flex:1;position:relative;overflow:hidden;background:#fff;color:#5b6070;min-height:0}
+.pframe iframe{position:absolute;top:0;left:0;width:390px;border:0;transform-origin:0 0;background:#fff}
+.pframe-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;font-size:12px;background:var(--pcard);color:var(--pmu)}
+.pframe-msg b{color:var(--pfg);font-size:13px}
+.pframe-msg a{background:var(--a);color:#fff;text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:600}
+/* Flux réel : actualités chargées depuis le site */
+.phero{position:relative;border:0;border-radius:16px;min-height:180px;padding:0;overflow:hidden;background:var(--pcard) center/cover no-repeat;display:flex;align-items:flex-end;text-align:left;color:#fff;width:100%}
+.phero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.78))}
+.phero span{position:relative;padding:12px;display:flex;flex-direction:column;gap:3px}
+.phero small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.9}
+.phero b{font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.part{display:flex;gap:10px;align-items:center;padding:10px 0;border:0;border-bottom:1px solid var(--pline);background:none;color:inherit;text-align:left;width:100%;border-radius:0}
+.part:last-child{border-bottom:0}
+.part .th{width:58px;height:58px;flex:none;border-radius:10px;background:var(--pcard) center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--pline)}
+.part .t{flex:1;min-width:0}
+.part .t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:600;line-height:1.3}
+.part .t small{color:var(--pmu);font-size:11px}
+.pskel{background:var(--pcard);border-radius:12px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+.pfeedmsg{border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.45;background:color-mix(in srgb,#E0A21B 16%,var(--pcard));color:var(--pfg);display:flex;flex-direction:column;gap:6px}
+.pfeedmsg.ok{background:color-mix(in srgb,#2BA160 14%,var(--pcard))}
+.pfeedmsg button{align-self:flex-start;border:0;background:var(--a);color:#fff;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:600}
+.pdemo{opacity:.55;display:flex;flex-direction:column;gap:10px}
+.pdetail{display:flex;flex-direction:column;gap:10px}
+.pdetail .back{align-self:flex-start;border:0;background:var(--pcard);color:var(--a);border-radius:999px;padding:5px 12px 5px 8px;font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:2px}
+.pdetail h4{margin:0;font-size:20px;line-height:1.2}
+.pdetail .meta{font-size:11px;color:var(--pmu)}
+.pdetail .cover{border-radius:14px;width:100%;max-height:200px;object-fit:cover;background:var(--pcard)}
+.pdetail .html{font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.pdetail .html img{max-width:100%;height:auto;border-radius:10px}
+.pdetail .html a{color:var(--a)}
+.pdetail .html h2,.pdetail .html h3{font-size:16px;margin:14px 0 4px}
+.pdetail .html p{margin:0 0 10px}
+/* ---------- Style « Magazine » : Helvetica Light, images pleine largeur, monochrome ---------- */
+.phone.mag{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;-webkit-font-smoothing:antialiased}
+.phone.mag b,.phone.mag strong{font-weight:400}
+.m-head{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:2px 10px 10px;border-bottom:1px solid var(--pline)}
+.m-head button{background:none;border:0;padding:6px;color:var(--pfg);display:flex;border-radius:0}
+.m-head .m-ic{display:flex;gap:16px;justify-content:flex-end;color:var(--pfg);padding:6px}
+.m-head>.m-ic:first-child{justify-content:flex-start}
+.m-word{text-align:center;font-size:21px;font-weight:300;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-head.m-detail{grid-template-columns:44px 1fr auto}
+.m-title{font-size:26px;font-weight:300;padding:16px 16px 6px;letter-spacing:-.01em;flex:none}
+.m-rub{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;border-bottom:1px solid var(--pline);flex:none}
+.m-rub::-webkit-scrollbar{display:none}
+.m-rub button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 0 9px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--pfg);font-weight:300;white-space:nowrap;border-radius:0}
+.m-rub button[aria-selected=true]{font-weight:700;border-bottom-color:var(--pfg)}
+.m-hero{border:0;background:none;padding:0;margin:0 -16px;width:calc(100% + 32px);display:flex;flex-direction:column;color:var(--pfg);text-align:center;border-radius:0}
+.m-hero .img{display:block;width:100%;aspect-ratio:1/0.82;background:var(--pcard) center/cover no-repeat}
+.m-hero .mcard{margin:-40px 16px 0;background:var(--pbg);padding:16px 16px 18px;box-shadow:0 8px 22px rgba(0,0,0,.09);display:flex;flex-direction:column;gap:10px;position:relative}
+.m-hero small{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.m-hero b{font-size:19px;font-weight:300;line-height:1.3;text-align:left}
+.m-row{display:flex;gap:14px;align-items:center;padding:14px 0;border:0;border-bottom:1px solid var(--pline);background:none;color:var(--pfg);text-align:left;width:100%;border-radius:0}
+.m-row .th{width:88px;height:70px;flex:none;background:var(--pcard) center/cover no-repeat}
+.m-row .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.m-row .t b{font-weight:300;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.m-row small{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--pmu)}
+.m-row small strong{color:var(--pfg);font-weight:700;margin-right:8px}
+.m-art{display:flex;flex-direction:column;gap:10px}
+.m-art .cover{margin:0 -16px;width:calc(100% + 32px);max-width:none;aspect-ratio:1/0.75;object-fit:cover;display:block;background:var(--pcard)}
+.m-art h4{margin:8px 0 2px;font-size:25px;font-weight:300;line-height:1.2;letter-spacing:-.01em}
+.m-art .meta{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--pmu)}
+.m-art .meta strong{color:var(--pfg);font-weight:700}
+.m-art .chapo{border-left:3px solid var(--pfg);padding:2px 0 2px 12px;font-weight:500;font-size:14.5px;line-height:1.55;margin:8px 0}
+.m-art .html{font-size:14.5px;line-height:1.75;font-weight:300}
+.m-art .html a{color:var(--pfg);text-decoration:underline}
+.m-art .html img{border-radius:0;margin:0 -16px;max-width:calc(100% + 32px);width:calc(100% + 32px)}
+.m-also{margin:22px 22px 4px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding-bottom:10px;border-bottom:3px solid var(--pfg)}
+.m-foot{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--pmu);text-align:center;padding:14px 0 4px;display:flex;justify-content:center;gap:10px;align-items:center}
+.m-foot button{background:none;border:0;padding:0;color:var(--pfg);text-decoration:underline;font:inherit;letter-spacing:inherit;border-radius:0}
+.phone.mag .pfeedmsg{border-radius:0}
+.phone.mag .pgroup{background:none;border-radius:0;padding:0}
+.phone.mag .pl{padding:15px 0}
+.phone.mag .pl .t b{font-weight:300;font-size:15px}
+.phone.mag .pc,.phone.mag .ph,.phone.mag .ptile,.phone.mag .pbtn,.phone.mag .psearch,.phone.mag .pmap,.phone.mag .pdate,.phone.mag .purl{border-radius:0}
+.phone.mag .pbtn{background:var(--pfg);color:var(--pbg);font-weight:400;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}
+.phone.mag .pbtn.sec{background:none;color:var(--pfg);box-shadow:inset 0 0 0 1px var(--pfg)}
+.phone.mag .pdate b{color:var(--pfg);font-weight:300}
+.phone.mag .p-tabs button{text-transform:uppercase;letter-spacing:.05em;font-size:8.5px;font-weight:400}
+.phone.mag .p-tabs button[aria-selected=true],.phone.mag .p-searchtab[aria-selected=true]{color:var(--pfg);font-weight:700}
+.phone.mag.android .p-tabs{background:var(--pbg);border-top:1px solid var(--pline)}
+.phone.mag.android .p-tabs button[aria-selected=true] .pill{background:none}
+.phone.mag .p-rail button[aria-selected=true]{background:none;font-weight:700}
+.phone.mag .p-rail button span{color:var(--pfg)}
+.phone.mag .pdrawer .sheet button{border-radius:0;text-transform:uppercase;letter-spacing:.07em;font-size:12px;font-weight:300;border-bottom:1px solid var(--pline)}
+.phone.mag .pdrawer .sheet button[aria-selected=true]{background:none;font-weight:700}
+.phone.mag .pdrawer .sheet button span{color:var(--pfg)}
+.phone.mag .pdrawer .sheet b.app{font-weight:300;letter-spacing:.3em;text-transform:uppercase;font-size:16px}
+.phone.mag .ptile{text-transform:uppercase;letter-spacing:.06em;font-weight:400;font-size:11.5px;background:none;box-shadow:inset 0 0 0 1px var(--pline)}
+.phone.mag .ptile .i{background:none;color:var(--pfg);border-radius:0;place-items:start}
+/* Séparation par jour + visionneuse d'image plein écran */
+.m-day{margin-top:22px}
+.m-day:first-of-type{margin-top:0}
+[data-view]{cursor:zoom-in}
+.mv{position:absolute;inset:0;z-index:8;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.mv-bg{position:absolute;inset:-40px;background:#000 center/cover no-repeat;filter:blur(30px) brightness(.5) saturate(1.1);transform:scale(1.1)}
+.mv-img{position:relative;max-width:100%;max-height:100%;display:block;transition:opacity .2s}
+.mv-img.big{width:100%;height:100%;object-fit:contain}
+.mv-top,.mv-cap{position:absolute;left:0;right:0;background:#000;z-index:2;transition:opacity .25s}
+.mv-top{top:0}
+.mv-status{display:flex;justify-content:space-between;height:38px;align-items:center;padding:0 22px;font-size:12px;font-weight:600}
+.mv-bar{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;padding:2px 8px 10px}
+.mv-bar button{background:none;border:0;color:#fff;display:flex;padding:6px;border-radius:0}
+.mv-bar .s{display:flex;justify-content:flex-end;padding:6px}
+.mv-t{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv-cap{bottom:0;padding:12px 16px 28px;font-size:10.5px;min-height:20px}
+.mv.noui .mv-top,.mv.noui .mv-cap{opacity:0;pointer-events:none}
+.phone.ios .p-status::after,.phone.android .p-status::after{z-index:9}
+/* ---------- Flux vertical plein écran (format réseaux sociaux) ---------- */
+.phone.immersive{background:#000}
+.phone.immersive .p-status{position:absolute;top:0;left:0;right:0;z-index:4;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.phone .p-body:has(.st-feed){padding:0;overflow:hidden;position:relative}
+.st-feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:#000;touch-action:pan-y;user-select:none}
+.st-feed::-webkit-scrollbar{display:none}
+.st-slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;color:#fff;background:#111}
+.st-blur{position:absolute;inset:-30px;background:#111 center/cover no-repeat;filter:blur(26px) brightness(.55)}
+.st-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;max-width:none}
+.st-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,transparent 18%,transparent 52%,rgba(0,0,0,.82) 100%);pointer-events:none}
+.st-top{position:absolute;top:38px;left:0;right:0;z-index:3;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:6px 10px;color:#fff;pointer-events:none}
+.st-top b{text-align:center;font-size:14px;font-weight:600;letter-spacing:.02em}
+.st-top span{display:flex;justify-content:flex-end;padding:6px}
+.st-side{position:absolute;right:10px;bottom:118px;display:flex;flex-direction:column;align-items:center;gap:18px;z-index:2}
+.phone.android .st-side{bottom:84px}
+.st-av{width:38px;height:38px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-weight:700;font-size:13px;box-shadow:0 0 0 2px #fff}
+.st-side button{background:none;border:0;color:#fff;padding:0;display:grid;place-items:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.st-side button[aria-pressed=true]{color:#ff3b5c}
+.st-side [data-like] svg{fill:currentColor}
+.st-txt{position:absolute;left:14px;right:62px;bottom:104px;z-index:2;display:flex;flex-direction:column;gap:6px;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.phone.android .st-txt{bottom:70px}
+.st-who{font-size:12.5px;font-weight:600}
+.st-who span{font-weight:400;opacity:.8}
+.st-title{background:none;border:0;padding:0;color:#fff;text-align:left;font-size:16px;font-weight:700;line-height:1.25;border-radius:0}
+.st-ex{margin:0;font-size:12.5px;line-height:1.4;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st-more{background:none;border:0;padding:0;color:#fff;font-weight:700;font-size:12.5px;text-align:left;border-radius:0}
+.st-cat{align-self:flex-start;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:3px 8px}
+.st-hint{position:absolute;left:50%;top:44%;transform:translateX(-50%);z-index:3;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:999px;pointer-events:none;animation:stHint 2.4s ease forwards}
+@keyframes stHint{0%,70%{opacity:1}100%{opacity:0}}
+.phone.immersive.ios .p-tabs{background:rgba(20,20,20,.55);border-color:rgba(255,255,255,.14)}
+.phone.immersive .p-tabs button{color:rgba(255,255,255,.65)}
+.phone.immersive .p-tabs button[aria-selected=true]{color:#fff}
+.phone.immersive.android .p-tabs{background:#000;border-top-color:#222}
+.phone.immersive .p-home-ind{background:#fff}
+@media (prefers-reduced-motion:reduce){.st-hint{animation:none;opacity:0}}
+/* YouTube */
+.st-yt{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.st-yt iframe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;max-width:none}
+.yt-frame{position:relative;aspect-ratio:16/9;background:#000;width:100%}
+.yt-frame.v{aspect-ratio:9/16;width:min(100%,240px);margin:0 auto}
+.yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-frame.bleed{margin:0 -16px;width:calc(100% + 32px)}
+.yt-frame.bleed.v{margin:0 auto;width:min(100%,240px)}
+.yt-off{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;aspect-ratio:16/9;background:#111 center/cover no-repeat;color:#fff;text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.yt-off.v{aspect-ratio:9/16;width:min(100%,240px);margin:0 auto}
+.yt-off.bleed{margin:0 -16px;width:calc(100% + 32px)}
+.yt-off small{background:rgba(0,0,0,.55);padding:4px 10px}
+.yt-btn{width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff}
+.yt-btn svg path,.st-side [data-sound] svg{fill:none}
+.yt-btn svg path{fill:#fff}
+.th.yt,.img.yt{position:relative}
+.th.yt::before,.img.yt::before{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(0,0,0,.55)}
+.th.yt::after,.img.yt::after{content:"";position:absolute;left:50%;top:50%;margin:-6px 0 0 -3px;border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.img.yt::before{width:46px;height:46px;margin:-23px 0 0 -23px}
+.img.yt::after{margin:-9px 0 0 -5px;border-left-width:15px;border-top-width:9px;border-bottom-width:9px}
+.p-tabs button .pill:empty,.p-rail button span:empty,.ptile .i:empty,.pdrawer .sheet button span:empty{display:none}
+.p-tabs button:has(.pill:empty) .l{font-size:11.5px;padding:7px 0}
+.phone.mag .p-tabs button:has(.pill:empty) .l{font-size:10px}
+.mos{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:2px;margin:0 -16px}
+.mos-t{position:relative;aspect-ratio:3/4;border:0;padding:0;border-radius:0;background:var(--pcard) center/cover no-repeat;color:#fff;overflow:hidden;display:flex;align-items:flex-end;text-align:left}
+.mos-t::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.7))}
+.mos-t span{position:relative;z-index:1;padding:10px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.25}
+.mos-t.pskel{border-radius:0}
+.mos-all{margin:14px auto 4px;display:block;background:none;border:1px solid var(--pfg);color:var(--pfg);border-radius:0;padding:10px 16px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.st-top button{pointer-events:auto;background:none;border:0;color:#fff;display:flex;padding:6px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.pnote{font-size:11px;color:var(--pmu);text-align:center}
+.pempty{color:var(--pmu);text-align:center;padding:30px 10px;font-size:12.5px}
+.legend{font-size:12px;color:var(--muted);text-align:center;max-width:300px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Machina Studio<small>Le générateur d’apps iPhone et Android de LaMachina (2013), refait selon les règles de navigation actuelles.</small></h1>
+    <span class="badge" id="saveState">Exemple chargé · Balades Moto</span>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card" aria-labelledby="h-id">
+        <h2 id="h-id"><span class="step">Étape 1</span>Identité de l’app</h2>
+        <div class="row">
+          <div class="f"><label for="appName">Nom affiché</label><input type="text" id="appName" maxlength="30"></div>
+          <div class="f"><label for="bundleId">Identifiant (bundle / package)</label><input type="text" id="bundleId"></div>
+        </div>
+        <div class="row">
+          <div class="f" style="flex:0 0 auto"><label for="accent">Couleur principale</label>
+            <div class="row" style="gap:8px;align-items:center"><input type="color" id="accent"><span class="score" id="accentHex"></span></div></div>
+          <div class="f"><label for="theme">Apparence</label>
+            <select id="theme"><option value="auto">Suit le réglage du téléphone (clair / sombre)</option><option value="light">Toujours claire</option><option value="dark">Toujours sombre</option></select></div>
+        </div>
+        <div class="f"><label for="pageStyle">Style des pages</label>
+          <select id="pageStyle">
+            <option value="magazine">Magazine : Helvetica Light, images pleine largeur, noir et blanc, rubriques en haut</option>
+            <option value="standard">Standard : composants système, coins arrondis, couleur principale</option>
+          </select></div>
+        <div class="f"><label for="glyph">Icône de l’app · symbole</label>
+          <div class="row" style="align-items:flex-start"><select id="glyph" style="flex:0 0 130px"></select><div class="icons" id="iconPrev"></div></div>
+          <p class="hint">Une seule source génère les variantes exigées en 2026 : icône en couches iOS 26 (par défaut, sombre, transparente, teintée) et icône adaptative Android avec couche monochrome pour les icônes à thème.</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-nav">
+        <h2 id="h-nav"><span class="step">Étape 2</span>Navigation principale</h2>
+        <p class="hint">Les cinq menus de 2013 sont regroupés en trois modèles, ceux qu’Apple et Google recommandent aujourd’hui.</p>
+        <div class="navopts" id="navopts"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-scr">
+        <h2 id="h-scr"><span class="step">Étape 3</span>Écrans <span class="score" id="scrCount"></span></h2>
+        <ul class="screens" id="screens"></ul>
+        <details id="addBox">
+          <summary style="cursor:pointer;font-weight:600;color:var(--accent)">+ Ajouter un écran</summary>
+          <div class="typepick" id="typepick" style="margin-top:10px"></div>
+        </details>
+        <div class="editor" id="editor"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-chk">
+        <h2 id="h-chk"><span class="step">Contrôles</span>Règles des stores et d’ergonomie <span class="score" id="chkScore"></span></h2>
+        <ul class="checks" id="checks"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="h-norm">
+        <h2 id="h-norm"><span class="step">Normes</span>Ce que l’app modèle respecte en 2026–2027</h2>
+        <div class="norms">
+          <div><h3>Apple · iOS 26 et suivants</h3><ul>
+            <li><span><b>Liquid Glass.</b> Barre d’onglets flottante en verre qui se réduit au défilement, boutons de barre en capsules, recherche en onglet séparé à droite.</span><span class="chip">dans l’aperçu</span></li>
+            <li><span><b>Composants système uniquement</b> (TabView, NavigationStack en SwiftUI). Apple a annoncé que l’option qui désactive Liquid Glass disparaîtra avec iOS 27 : rien n’est dessiné à la main.</span><span class="chip">imposé</span></li>
+            <li><span><b>SDK obligatoire.</b> Depuis avril 2026, toute app envoyée sur l’App Store doit être compilée avec Xcode 26 (SDK iOS 26).</span><span class="chip">cible</span></li>
+            <li><span><b>Icône en couches</b> (Icon Composer) avec les variantes par défaut, sombre, transparente et teintée.</span><span class="chip">générée</span></li>
+            <li><span><b>Toutes les tailles</b>, de l’iPhone 17 (6,3″) au 17 Pro Max (6,9″), plus l’iPad en fenêtres redimensionnables. Aucune image à taille fixe : c’était le défaut des écrans de 320 points de 2013.</span><span class="chip">adaptatif</span></li>
+            <li><span><b>Accessibilité.</b> Zones tactiles d’au moins 44 × 44 points, texte qui suit Dynamic Type jusqu’aux tailles d’accessibilité, contraste 4,5:1, VoiceOver.</span><span class="chip">vérifié</span></li>
+          </ul></div>
+          <div><h3>Google · Android 16 et Material 3 Expressive</h3><ul>
+            <li><span><b>Bord à bord obligatoire.</b> Les apps qui ciblent l’API 36 ne peuvent plus le désactiver ; le contenu passe sous les barres système, avec les marges gérées.</span><span class="chip">imposé</span></li>
+            <li><span><b>Retour prédictif.</b> L’aperçu animé du retour est actif par défaut, la navigation passe par la pile système.</span><span class="chip">imposé</span></li>
+            <li><span><b>Barre de navigation Expressive</b>, plus basse avec indicateur en pilule, sur téléphone. Rail de navigation à partir de 600 dp ; le tiroir latéral n’est plus recommandé.</span><span class="chip">dans l’aperçu</span></li>
+            <li><span><b>Grands écrans et pliables.</b> À partir de 600 dp, Android 16 ignore les verrouillages d’orientation et de taille, donc la mise en page doit s’adapter.</span><span class="chip">adaptatif</span></li>
+            <li><span><b>Icône adaptative</b> avec couche monochrome pour les icônes à thème (Material You).</span><span class="chip">générée</span></li>
+            <li><span><b>Google Play.</b> Chaque année fin août, les mises à jour doivent cibler l’API la plus récente (API 36 en 2026, d’après le calendrier habituel).</span><span class="chip v">à vérifier</span></li>
+          </ul></div>
+          <div><h3>Pour 2027</h3><ul>
+            <li><span><b>Nouveaux formats d’iPhone.</b> Un iPhone pliable est annoncé par la presse, mais rien n’est officiel. Le format « Pliable ouvert » de l’aperçu teste déjà la mise en page large (barre latérale iOS, rail Android).</span><span class="chip v">anticipé</span></li>
+            <li><span><b>iOS 27 et Android 17.</b> Mes informations s’arrêtent mi-2026 : leurs règles seront à revérifier au moment de compiler. Comme l’app modèle utilise les composants système, elle reprend la plupart des changements sans réécriture.</span><span class="chip v">à vérifier</span></li>
+          </ul></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-exp">
+        <h2 id="h-exp"><span class="step">Étape 4</span>Fichier de configuration</h2>
+        <p class="hint">L’app modèle iPhone/Android lit ce fichier <code>config.json</code>. Il remplace les fichiers .txt et .json que LaMachina écrivait dans <code>~/MobileMachina/</code>.</p>
+        <div class="row">
+          <button class="primary" id="copyJson">Copier le JSON</button>
+          <label class="f" style="flex:0 0 auto"><span class="hint" style="font-size:13px"></span>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+            <button type="button" id="importBtn">Importer un config.json</button></label>
+          <button class="ghost" id="resetBtn">Recharger l’exemple</button>
+        </div>
+        <pre class="json" id="json" tabindex="0" aria-label="Contenu du fichier config.json"></pre>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="Aperçu">
+      <div class="row" style="justify-content:center;gap:8px">
+        <div class="seg" role="group" aria-label="Plateforme"><button data-plat="ios" aria-pressed="true">iPhone</button><button data-plat="android" aria-pressed="false">Android</button></div>
+        <div class="seg" role="group" aria-label="Mode"><button data-pt="light" aria-pressed="true">Clair</button><button data-pt="dark" aria-pressed="false">Sombre</button></div>
+        <div class="seg" role="group" aria-label="Format"><button data-dev="phone" aria-pressed="true">Téléphone</button><button data-dev="wide" aria-pressed="false">Pliable ouvert</button></div>
+      </div>
+      <div class="phone ios" id="phone"></div>
+      <p class="legend">L’aperçu est interactif : touchez les onglets, les tuiles ou le menu. Les images et les flux sont simulés ; l’app réelle les charge en ligne.</p>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const ICONS={home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",news:"M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5",
+list:"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",map:"M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14",calendar:"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",
+mail:"M3 6h18v12H3zM3 7l9 6 9-6",doc:"M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",pin:"M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18",image:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01",
+search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",info:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.01",grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+star:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",bike:"M5.5 18a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM18.5 18a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5.5 14.5L9 8h5l4.5 6.5M9 8l3 6.5h-1M13 5h2l-1 3",
+play:"M7 4.5v15l12.5-7.5z",mute:"M4 9h4l5-4v14l-5-4H4zM17 9.5l4 5M21 9.5l-4 5",sound:"M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12",heart:"M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z",
+close:"M6 6l12 12M18 6L6 18",bookmark:"M6 3h12v18l-6-4.5L6 21z",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+phone:"M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",more:"M5 12h.01M12 12h.01M19 12h.01",menu:"M4 7h16M4 12h16M4 17h16",back:"M15 5l-7 7 7 7",chev:"M9 6l6 6-6 6",share:"M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"};
+const ic=(n,s=20,w=1.8)=>n==="none"||!n?"":`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n==='more'?3.2:w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[n]||ICONS.info}"/></svg>`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lines=s=>String(s||"").split("\n").map(l=>l.trim()).filter(Boolean);
+const parts=l=>l.split(";").map(x=>x.trim());
+
+const TYPES={
+ presentation:{label:"Présentation",old:"Présentation",icon:"info",fields:[["mode","Contenu","select",["Saisie manuelle","Article ou page WordPress"]],["pageUrl","Adresse de l’article ou de la page (https)","url"],["sousTitre","Sous-titre","text"],["texte","Texte","textarea"],["image","Image d’en-tête (URL https)","url"]]},
+ sections:{label:"Sous-menu",old:"Sous menu",icon:"grid",fields:[["items","Rubriques, une par ligne","lines"]]},
+ galerie:{label:"Galerie photos",old:"Diaporama",icon:"image",fields:[["images","Adresses des images (https), une par ligne","lines"]]},
+ actus:{label:"Actualités",old:"Diaporama News",icon:"news",fields:[["fluxType","Source","select",["WordPress","RSS","YouTube"]],["fluxSource","Adresse du site ou du flux (https)","url"],["nombreArticles","Articles à charger","number"],["rafraichissement","Actualiser toutes les (minutes)","number"]]},
+ story:{label:"Flux vertical",old:"nouveau (format réseaux sociaux)",icon:"play",fields:[["mosaique","Accueil en mosaïque (vignettes par catégorie)","select",["Aucun","6","8","9","10"]],["fluxType","Source","select",["WordPress","RSS","YouTube"]],["fluxSource","Adresse du site ou du flux (https)","url"],["nombreArticles","Contenus à charger","number"],["rafraichissement","Actualiser toutes les (minutes)","number"]]},
+ carte:{label:"Carte",old:"Map",icon:"map",fields:[["lieux","Lieux : nom ; latitude ; longitude","lines"]]},
+ liste:{label:"Liste",old:"List",icon:"list",fields:[["items","Éléments : titre ; détail","lines"]]},
+ recherche:{label:"Recherche",old:"Recherche / Recherche Alpha",icon:"search",fields:[["placeholder","Texte dans le champ","text"],["items","Entrées : titre ; détail","lines"],["alpha","Index alphabétique sur le côté","toggle"]]},
+ evenements:{label:"Événements",old:"Event",icon:"calendar",fields:[["items","Événements : AAAA-MM-JJ ; titre ; lieu","lines"]]},
+ contact:{label:"Contact",old:"Contact",icon:"mail",fields:[["texte","Texte d’accueil","textarea"],["mail","E-mail","email"],["tel","Téléphone","tel"],["adresse","Adresse postale","text"]]},
+ pdf:{label:"Documents PDF",old:"PDF",icon:"doc",fields:[["documents","Documents : titre ; URL https du PDF","lines"]]},
+ autour:{label:"Autour de moi",old:"Autour de moi",icon:"pin",fields:[["rayon","Rayon de recherche (km)","number"],["lieux","Lieux : nom ; latitude ; longitude","lines"]]},
+ web:{label:"Page web",old:"Web view",icon:"globe",fields:[["url","Adresse (https)","url"]]}
+};
+const NAVS={
+ onglets:{t:"Barre d’onglets",d:"3 à 5 sections toujours visibles : barre en verre flottante sur iOS 26, barre Expressive sur Android. Elle devient une barre latérale ou un rail sur grand écran.",old:"Remplace : Tab Bar, Menu swipe Android, Menu scroll",tag:"Recommandé"},
+ tuiles:{t:"Accueil en tuiles",d:"Un écran d’accueil en grille, puis navigation avant / retour (geste retour, retour prédictif Android). Adapté aux apps vitrines.",old:"Remplace : Menu bouton (dashboard)",tag:"Adapté"},
+ tiroir:{t:"Menu latéral",d:"Liste masquée derrière ☰. iOS n’en a jamais proposé et Material 3 Expressive le remplace par le rail étendu. À garder seulement pour une app existante.",old:"Remplace : Menu « Facebook » (slide-out)",tag:"Déconseillé",w:1}
+};
+const isFeed=t=>t==="actus"||t==="story";
+const ICON_CHOICES=["play","home","news","list","map","calendar","mail","doc","pin","globe","image","search","info","grid","star","bike","phone"];
+
+function sample(){return{
+ app:{nom:"Balades Moto",identifiant:"fr.exemple.baladesmoto",couleur:"#D42A24",apparence:"auto",glyphe:"bike"},
+ navigation:"onglets",
+ ecrans:[
+  {id:"s1",type:"actus",titre:"Actualités",icone:"news",fluxType:"WordPress",fluxSource:"https://exemple-moto.fr",nombreArticles:"20",rafraichissement:"30"},
+  {id:"s2",type:"liste",titre:"Balades",icone:"bike",items:"Route des Crêtes ; Vosges · 142 km\nGorges du Verdon ; Provence · 180 km\nCol de la Faucille ; Jura · 96 km\nCorniche d’Or ; Var · 64 km"},
+  {id:"s3",type:"autour",titre:"Autour de moi",icone:"pin",rayon:"25",lieux:"Garage Moto Sud ; 43.70 ; 7.26\nStation Total ; 43.69 ; 7.24\nRelais Motards ; 43.72 ; 7.29"},
+  {id:"s4",type:"evenements",titre:"Agenda",icone:"calendar",items:"2027-03-14 ; Salon de la moto ; Lyon\n2027-04-05 ; Balade de printemps ; Annecy\n2027-05-22 ; Journée circuit ; Le Castellet"},
+  {id:"s5",type:"contact",titre:"Contact",icone:"mail",texte:"Une question, une balade à proposer ? Écrivez-nous.",mail:"contact@exemple-moto.fr",tel:"+33 4 00 00 00 00",adresse:"12 avenue des Motards, 06000 Nice"},
+  {id:"s6",type:"galerie",titre:"En images",icone:"image",images:"https://exemple-moto.fr/img/1.jpg\nhttps://exemple-moto.fr/img/2.jpg\nhttps://exemple-moto.fr/img/3.jpg\nhttps://exemple-moto.fr/img/4.jpg"}
+ ]}}
+
+let S, sel=0, pv={tab:0,stack:null,drawer:false,home:true}, plat="ios", ptheme="light", dev="phone";
+const KEY="machina-studio-v3";
+try{const raw=localStorage.getItem(KEY); if(raw){S=JSON.parse(raw); document.getElementById("saveState").textContent="Brouillon enregistré dans ce navigateur";}}catch(e){}
+if(!S||!S.ecrans) S=sample();
+/* Répare les textes abîmés par l'ancienne version locale (UTF-8 lu comme Windows-1252 : « Ã© » au lieu de « é »). */
+const CP1252={"€":128,"‚":130,"ƒ":131,"„":132,"…":133,"†":134,"‡":135,"ˆ":136,"‰":137,"Š":138,"‹":139,"Œ":140,"Ž":142,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"˜":152,"™":153,"š":154,"›":155,"œ":156,"ž":158,"Ÿ":159};
+function fixText(str){
+ if(typeof str!=="string"||!/[ÃÂâÅ]/.test(str))return str;
+ for(let i=0;i<3;i++){const bytes=[];
+  for(const ch of str){const c=ch.charCodeAt(0);if(c<256)bytes.push(c);else if(CP1252[ch]!=null)bytes.push(CP1252[ch]);else return str;}
+  try{const out=new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array(bytes));if(out===str)break;str=out;if(!/[ÃÂâÅ]/.test(str))break;}catch(e){break}}
+ return str;
+}
+function fixDeep(o){if(Array.isArray(o))return o.map(fixDeep);if(o&&typeof o==="object"){for(const k in o)o[k]=fixDeep(o[k]);return o}return fixText(o)}
+{const before=JSON.stringify(S);S=fixDeep(S);if(JSON.stringify(S)!==before){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
+const $=id=>document.getElementById(id);
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("saveState").textContent="Brouillon enregistré dans ce navigateur";}catch(e){}}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),1800)}
+function changed(){save();renderList();renderPhone();renderChecks();renderJson()}
+
+/* ---------- Identité ---------- */
+function bindIdentity(){
+ if(!S.app.glyphe)S.app.glyphe="star";
+ if(!S.app.style)S.app.style="magazine";
+ $("pageStyle").value=S.app.style;
+ $("appName").value=S.app.nom; $("bundleId").value=S.app.identifiant; $("accent").value=S.app.couleur; $("theme").value=S.app.apparence; $("accentHex").textContent=S.app.couleur.toUpperCase();
+ $("glyph").value=S.app.glyphe; renderIcon();
+}
+$("pageStyle").addEventListener("change",e=>{S.app.style=e.target.value;changed()});
+$("glyph").innerHTML=ICON_CHOICES.map(n=>`<option>${n}</option>`).join("");
+$("glyph").addEventListener("change",e=>{S.app.glyphe=e.target.value;renderIcon();changed()});
+function renderIcon(){
+ const a=S.app.couleur,g=S.app.glyphe||"star";
+ const v=[["iOS · défaut",`background:linear-gradient(160deg,color-mix(in srgb,${a} 80%,#fff),${a} 55%,color-mix(in srgb,${a} 70%,#000));color:#fff`,""],
+  ["iOS · sombre",`background:linear-gradient(160deg,#2a2c31,#121316);color:${a}`,""],
+  ["iOS · transparente",`background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(160,170,190,.35));color:rgba(255,255,255,.95);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -8px 14px rgba(0,0,0,.12)`,""],
+  ["iOS · teintée",`background:linear-gradient(160deg,#1d1f24,#0d0e10);color:#9fb7ff`,""],
+  ["Android · adaptative",`background:${a};color:#fff`,"round"],
+  ["Android · à thème",`background:#dfe3f3;color:#3a4569`,"round"]];
+ $("iconPrev").innerHTML=v.map(([l,st,c])=>`<figure><div class="appic ${c}" style="${st}">${ic(g,28,2)}</div><figcaption>${l}</figcaption></figure>`).join("");
+}
+$("appName").addEventListener("input",e=>{S.app.nom=e.target.value;changed()});
+$("bundleId").addEventListener("input",e=>{S.app.identifiant=e.target.value.trim();changed()});
+$("accent").addEventListener("input",e=>{S.app.couleur=e.target.value;$("accentHex").textContent=e.target.value.toUpperCase();renderIcon();changed()});
+$("theme").addEventListener("change",e=>{S.app.apparence=e.target.value;if(e.target.value!=="auto"){ptheme=e.target.value;syncSeg()}changed()});
+
+/* ---------- Navigation ---------- */
+function renderNav(){
+ $("navopts").innerHTML=Object.entries(NAVS).map(([k,n])=>`<button class="navopt" data-nav="${k}" aria-pressed="${S.navigation===k}">
+  <span class="tag ${n.w?'w':''}">${n.tag}</span><b>${n.t}</b><span>${n.d}</span><em>${n.old}</em></button>`).join("");
+}
+$("navopts").addEventListener("click",e=>{const b=e.target.closest("[data-nav]");if(!b)return;S.navigation=b.dataset.nav;pv={tab:0,stack:null,drawer:false,home:true};renderNav();changed()});
+
+/* ---------- Écrans ---------- */
+function renderList(){
+ $("scrCount").textContent=S.ecrans.length+" écran"+(S.ecrans.length>1?"s":"");
+ $("screens").innerHTML=S.ecrans.map((s,i)=>`<li class="scr-item" data-i="${i}" aria-current="${i===sel}" tabindex="0">
+  <span class="pos">${i+1}</span><span class="ic">${s.icone==="none"?"—":ic(s.icone,17)}</span>
+  <span class="nm"><b>${esc(s.titre||"Sans titre")}</b><span>${TYPES[s.type].label}</span></span>
+  <button class="ghost" data-act="up" aria-label="Monter" ${i===0?"disabled":""}>↑</button>
+  <button class="ghost" data-act="down" aria-label="Descendre" ${i===S.ecrans.length-1?"disabled":""}>↓</button>
+  <button class="ghost" data-act="del" aria-label="Supprimer">✕</button></li>`).join("");
+}
+$("screens").addEventListener("click",e=>{
+ const li=e.target.closest(".scr-item");if(!li)return;const i=+li.dataset.i;const act=e.target.closest("[data-act]")?.dataset.act;
+ if(act==="up"&&i>0){[S.ecrans[i-1],S.ecrans[i]]=[S.ecrans[i],S.ecrans[i-1]];sel=i-1}
+ else if(act==="down"&&i<S.ecrans.length-1){[S.ecrans[i+1],S.ecrans[i]]=[S.ecrans[i],S.ecrans[i+1]];sel=i+1}
+ else if(act==="del"){if(S.ecrans.length<=1){toast("Une app garde au moins un écran");return}
+   const gone=S.ecrans.splice(i,1)[0];sel=Math.max(0,Math.min(sel,S.ecrans.length-1));lastDeleted={gone,i};toast("« "+(gone.titre||"Écran")+" » supprimé");}
+ else {sel=i;openScreen(i)}
+ renderEditor();changed();
+});
+$("screens").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("scr-item")){sel=+e.target.dataset.i;openScreen(sel);renderEditor();changed()}});
+let lastDeleted=null;
+
+$("typepick").innerHTML=Object.entries(TYPES).map(([k,t])=>`<button data-type="${k}">${ic(t.icon,16)}${t.label}</button>`).join("");
+$("typepick").addEventListener("click",e=>{const b=e.target.closest("[data-type]");if(!b)return;const t=b.dataset.type;
+ const s={id:"s"+Date.now().toString(36),type:t,titre:TYPES[t].label,icone:TYPES[t].icon};
+ S.ecrans.push(s);sel=S.ecrans.length-1;$("addBox").open=false;openScreen(sel);renderEditor();changed();});
+
+function fieldHtml(s,[k,lab,kind,opts]){
+ const id="fld-"+k, v=s[k]??"";
+ if(kind==="textarea"||kind==="lines")return`<div class="f"><label for="${id}">${lab}</label><textarea id="${id}" data-k="${k}" spellcheck="false">${esc(v)}</textarea></div>`;
+ if(kind==="select")return`<div class="f"><label for="${id}">${lab}</label><select id="${id}" data-k="${k}">${opts.map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}</select></div>`;
+ if(kind==="toggle")return`<label class="toggle"><input type="checkbox" id="${id}" data-k="${k}" ${v?"checked":""}> ${lab}</label>`;
+ return`<div class="f"><label for="${id}">${lab}</label><input type="${kind}" id="${id}" data-k="${k}" value="${esc(v)}"></div>`;
+}
+function renderEditor(){
+ const s=S.ecrans[sel];if(!s){$("editor").innerHTML="";return}
+ const T=TYPES[s.type];
+ $("editor").innerHTML=`<div class="row" style="align-items:baseline;justify-content:space-between"><b style="font-family:var(--f-display);font-size:16px">Écran ${sel+1} · ${T.label}</b><span class="score">ancien nom : ${T.old}</span></div>
+ <div class="row">
+  <div class="f"><label for="fld-titre">Titre (court : il sert aussi d’étiquette d’onglet)</label><input type="text" id="fld-titre" data-k="titre" maxlength="40" value="${esc(s.titre)}"></div>
+  <div class="f" style="flex:0 1 150px"><label for="fld-icone">Icône</label><select id="fld-icone" data-k="icone"><option value="none" ${s.icone==="none"?"selected":""}>Sans icône</option>${ICON_CHOICES.map(n=>`<option ${n===s.icone?"selected":""}>${n}</option>`).join("")}</select></div>
+  <div class="f" style="flex:0 1 170px"><label for="fld-type">Type</label><select id="fld-type" data-k="type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${k===s.type?"selected":""}>${t.label}</option>`).join("")}</select></div>
+ </div>${T.fields.filter(f=>fieldShown(s,f[0])).map(f=>fieldHtml(s,f)).join("")}
+ ${isFeed(s.type)&&s.fluxType==="YouTube"?`<p class="hint">${esc(ytEditorHint(s))}</p>`:""}
+ ${isFeed(s.type)&&(s.fluxType||"WordPress")==="WordPress"?`<div class="f"><label for="catPick">Catégorie à afficher</label>
+  <div class="row" style="align-items:center"><button type="button" id="loadCats">Lister les catégories du site</button><select id="catPick" hidden style="flex:1 1 200px"></select></div>
+  <p class="hint" id="catHint">Lit les catégories du site (extension Machina Flux, sinon l’API WordPress) et remplit l’adresse du flux pour vous.</p></div>`:""}
+ ${isFeed(s.type)?`<details><summary style="cursor:pointer;font-weight:600;color:var(--accent)">Le flux ne se charge pas ? Coller le JSON du flux</summary>
+  <div class="f" style="margin-top:10px"><label for="pasteJson">Contenu affiché quand vous ouvrez l’adresse du flux dans le navigateur</label>
+  <textarea id="pasteJson" placeholder='Ouvrez l’adresse du flux dans Safari ou Chrome, sélectionnez tout (Cmd+A), copiez (Cmd+C) et collez ici. Ça commence par { ou ['></textarea>
+  <div class="row" style="align-items:center"><button type="button" class="primary" id="usePaste">Afficher dans l’aperçu</button><span class="hint" id="pasteHint"></span></div></div></details>`:""}`;
+}
+$("editor").addEventListener("click",e=>{if(e.target.id!=="usePaste")return;
+ const s=S.ecrans[sel],txt=$("pasteJson").value.trim(),h=$("pasteHint");
+ if(!txt){h.textContent="Collez d’abord le contenu du flux.";return}
+ let data=null;try{data=JSON.parse(txt)}catch(err){}
+ if(!data&&!/^</.test(txt)){h.textContent="Ce texte n’est pas du JSON valide : vérifiez que tout a été copié, du premier { au dernier }.";return}
+ try{const items=normalize(data,txt);
+  if(!isHttps(s.fluxSource)){s.fluxSource="https://flux-colle.local";const f=$("fld-fluxSource");if(f)f.value=s.fluxSource;}
+  feeds[feedCandidates(s).join("|")]={status:"ok",items,at:new Date(),kind:"JSON collé"};pv.article=null;
+  h.textContent=`${items.length} article${items.length>1?"s":""} affiché${items.length>1?"s":""} dans l’aperçu.`;openScreen(sel);changed();}
+ catch(err){h.textContent=err.message==="catalogue"?"C’est le catalogue des flux : collez plutôt le JSON d’une catégorie (adresse …/machina/v1/articles?categorie=…).":"Format non reconnu : collez un flux Machina Flux, de l’API WordPress (/wp/v2/posts) ou un flux RSS."}
+});
+$("editor").addEventListener("click",e=>{if(e.target.id==="loadCats")listCategories(S.ecrans[sel])});
+$("editor").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k||k==="type")return;const s=S.ecrans[sel];
+ s[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;changed();});
+$("editor").addEventListener("change",e=>{
+ if(e.target.id==="catPick"){const s=S.ecrans[sel],v=e.target.value||e.target.dataset.site;s.fluxSource=v;const f=$("fld-fluxSource");if(f)f.value=v;pv.article=null;changed();return}
+ if(e.target.dataset.k==="fluxType"||e.target.dataset.k==="mode"){renderEditor();return}
+ if(e.target.dataset.k!=="type")return;const s=S.ecrans[sel];const old=TYPES[s.type];
+ s.type=e.target.value;if(s.icone===old.icon)s.icone=TYPES[s.type].icon;if(s.titre===old.label)s.titre=TYPES[s.type].label;renderEditor();changed();});
+
+/* ---------- Contrôles ---------- */
+function lum(hex){const c=hex.replace("#","").match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const isHttps=u=>/^https:\/\/[^\s/]+\.[^\s]+/.test(u||"");
+function checks(){
+ const out=[],n=S.ecrans.length,add=(l,m)=>out.push({l,m});
+ if(!S.app.nom.trim())add("err","Donnez un nom à l’app.");
+ else if(S.app.nom.length>12)add("warn",`Le nom « ${S.app.nom} » fait ${S.app.nom.length} caractères : il sera tronqué sous l’icône (12 conseillés).`);
+ else add("ok","Nom court, lisible sous l’icône de l’écran d’accueil.");
+ if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$/i.test(S.app.identifiant))add("err","Identifiant invalide : utilisez la forme domaine.inverse.nom (ex. fr.monsite.monapp). Pour garder l’ancienne fiche App Store, reprenez l’identifiant d’origine.");
+ else add("ok","Identifiant au format attendu par l’App Store et Google Play.");
+ const cw=contrast(S.app.couleur,"#ffffff"),cb=contrast(S.app.couleur,"#0f1115");
+ if(cw<3)add("err",`Couleur principale trop claire : texte blanc sur les boutons à ${cw.toFixed(1)}:1, il faut au moins 3:1 (4,5:1 idéalement).`);
+ else if(cw<4.5)add("warn",`Contraste texte blanc / couleur principale : ${cw.toFixed(1)}:1. Correct pour les icônes, un peu faible pour le texte (4,5:1 conseillé).`);
+ else add("ok",`Contraste texte blanc / couleur principale : ${cw.toFixed(1)}:1.`);
+ if(cb<3)add("warn",`En mode sombre, la couleur principale ressort peu sur fond noir (${cb.toFixed(1)}:1). L’app éclaircira automatiquement la teinte.`);
+ if(S.navigation==="onglets"){
+  if(n<2)add("warn","Une barre d’onglets avec un seul écran n’a pas de sens : passez en accueil en tuiles ou ajoutez des écrans.");
+  else if(n>5)add("warn",`${n} écrans : les 4 premiers ont un onglet, les ${n-4} autres passent dans l’onglet « Plus ». Mettez les plus utilisés en tête.`);
+  else add("ok",`${n} onglets : dans la plage recommandée (3 à 5).`);
+  const noIc=S.ecrans.slice(0,n>5?4:5).filter(x=>x.icone==="none");
+  if(noIc.length&&noIc.length<Math.min(n,5))add("warn","Onglets sans icône à côté d’onglets avec icône : Apple et Google recommandent le même style pour tous les onglets ("+noIc.map(x=>"« "+x.titre+" »").join(", ")+").");
+  const longs=S.ecrans.slice(0,n>5?4:5).filter(s=>(s.titre||"").length>12);
+  if(longs.length)add("warn","Étiquettes d’onglet trop longues (12 caractères max.) : "+longs.map(s=>"« "+s.titre+" »").join(", ")+".");
+ }
+ if(S.navigation==="tiroir")add("warn",`Menu latéral : iOS 26 n’a pas d’équivalent système et Material 3 Expressive l’a remplacé par le rail étendu. Avec ${n} écrans, une barre d’onglets (et l’onglet « Plus » au-delà de 5) suit mieux les recommandations 2026.`);
+ if(S.navigation==="onglets"){const ri=S.ecrans.findIndex(s=>s.type==="recherche"),lim=n>5?4:5;
+  if(ri>=0&&ri<lim&&ri!==Math.min(n,lim)-1)add("warn",`Sur iOS 26, la recherche apparaît comme un onglet séparé en bout de barre. Placez « ${S.ecrans[ri].titre} » en dernière position des onglets.`);}
+ if(S.navigation==="tuiles"&&n<3)add("warn","Un accueil en tuiles demande au moins 3 ou 4 tuiles pour être utile.");
+ const perms=new Set();
+ S.ecrans.forEach((s,i)=>{const L=`Écran ${i+1} « ${s.titre||"sans titre"} »`;
+  if(!(s.titre||"").trim())add("err",`${L} : titre manquant.`);
+  if(s.type==="web"&&!isHttps(s.url))add("err",`${L} : l’adresse doit commencer par https:// (exigé par iOS et Android).`);
+  if(s.type==="presentation"&&isWpPres(s)&&!isHttps(s.pageUrl))add("err",`${L} : indiquez l’adresse https de l’article ou de la page WordPress.`);
+  if(isFeed(s.type)&&s.fluxType==="YouTube"){if(!feedCandidates(s).length)add("err",`${L} : ${ytHelp(s)}`)}
+  else if(isFeed(s.type)&&!isHttps(s.fluxSource))add("err",`${L} : adresse du site ou du flux manquante ou non sécurisée (https).`);
+  if(s.type==="presentation"&&s.image&&!isHttps(s.image))add("err",`${L} : l’image doit être en https.`);
+  if(s.type==="galerie"&&lines(s.images).some(u=>!isHttps(u)))add("err",`${L} : chaque image doit être une adresse https.`);
+  if(s.type==="pdf"&&lines(s.documents).some(l=>!isHttps(parts(l)[1])))add("err",`${L} : chaque document doit avoir une adresse https après le « ; ».`);
+  if(s.type==="contact"){if(!s.mail&&!s.tel)add("err",`${L} : indiquez au moins un e-mail ou un téléphone.`);
+   if(s.mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.mail))add("err",`${L} : e-mail invalide.`);}
+  if(["carte","autour"].includes(s.type)){const bad=lines(s.lieux).filter(l=>{const p=parts(l);return p.length<3||isNaN(+p[1])||isNaN(+p[2])});
+   if(bad.length)add("err",`${L} : ${bad.length} lieu(x) mal saisi(s). Format : nom ; latitude ; longitude.`);}
+  if(s.type==="evenements"){const bad=lines(s.items).filter(l=>!/^\d{4}-\d{2}-\d{2}$/.test(parts(l)[0]));if(bad.length)add("err",`${L} : dates au format AAAA-MM-JJ attendues.`);}
+  if(s.type==="autour")perms.add("localisation");
+ });
+ if(perms.has("localisation"))add("ok","« Autour de moi » utilise la position : le texte d’autorisation iOS (NSLocationWhenInUseUsageDescription) et la permission Android sont ajoutés au fichier.");
+ add("ok","Gérés d’office par l’app modèle : Liquid Glass (iOS 26), bord à bord et retour prédictif (Android 16), mode sombre, Dynamic Type, zones tactiles de 44 pt / 48 dp, Dynamic Island et encoches, iPad, pliables et rotation.");
+ return out;
+}
+function renderChecks(){const c=checks();const e=c.filter(x=>x.l==="err").length,w=c.filter(x=>x.l==="warn").length;
+ $("chkScore").textContent=e?`${e} bloquant${e>1?"s":""} · ${w} conseil${w>1?"s":""}`:w?`${w} conseil${w>1?"s":""}`:"tout est bon";
+ const order={err:0,warn:1,ok:2};
+ $("checks").innerHTML=c.sort((a,b)=>order[a.l]-order[b.l]).map(x=>`<li class="${x.l}"><i aria-hidden="true"></i><span><span class="score" style="margin-right:6px">${{err:"Bloquant",warn:"Conseil",ok:"OK"}[x.l]}</span>${esc(x.m)}</span></li>`).join("");}
+
+/* ---------- Export ---------- */
+function exportObj(){
+ const parseScreen=s=>{const o={id:s.id,type:s.type,titre:s.titre,icone:s.icone==="none"?null:s.icone};
+  switch(s.type){
+   case"presentation":if(isWpPres(s))Object.assign(o,{source:"wordpress",adresse:s.pageUrl||"",flux:presCandidates(s)[0]||""});else Object.assign(o,{source:"manuel",sousTitre:s.sousTitre||"",texte:s.texte||"",image:s.image||null});break;
+   case"sections":o.rubriques=lines(s.items);break;
+   case"galerie":o.images=lines(s.images);break;
+   case"actus":case"story":Object.assign(o,{fluxType:(s.fluxType||"WordPress").toLowerCase(),fluxSource:s.fluxSource||"",nombreArticles:+s.nombreArticles||20,rafraichissementMinutes:+s.rafraichissement||30});if(s.type==="story"&&+s.mosaique)o.accueil={type:"mosaique",vignettes:+s.mosaique,colonnes:+s.mosaique===9?3:2,categories:"les plus fournies, image du dernier article",boutonRetour:true};if(s.type==="story")Object.assign(o,{affichage:"vertical plein écran",defilement:"glisser vers le haut / le bas",videoEnLecture:"automatique, sans son au départ",actions:["favori","partage"]});break;
+   case"carte":o.lieux=lines(s.lieux).map(l=>{const p=parts(l);return{nom:p[0],lat:+p[1],lng:+p[2]}});break;
+   case"autour":o.rayonKm=+s.rayon||10;o.lieux=lines(s.lieux).map(l=>{const p=parts(l);return{nom:p[0],lat:+p[1],lng:+p[2]}});break;
+   case"liste":o.elements=lines(s.items).map(l=>{const p=parts(l);return{titre:p[0],detail:p[1]||""}});break;
+   case"recherche":Object.assign(o,{placeholder:s.placeholder||"Rechercher",indexAlphabetique:!!s.alpha,elements:lines(s.items).map(l=>{const p=parts(l);return{titre:p[0],detail:p[1]||""}})});break;
+   case"evenements":o.evenements=lines(s.items).map(l=>{const p=parts(l);return{date:p[0],titre:p[1]||"",lieu:p[2]||""}});break;
+   case"contact":Object.assign(o,{texte:s.texte||"",mail:s.mail||"",tel:s.tel||"",adresse:s.adresse||""});break;
+   case"pdf":o.documents=lines(s.documents).map(l=>{const p=parts(l);return{titre:p[0],url:p[1]||""}});break;
+   case"web":o.url=s.url||"";break;}
+  return o};
+ const loc=S.ecrans.some(s=>s.type==="autour");
+ return{format:"machina-config",version:2,
+  app:{nom:S.app.nom,identifiant:S.app.identifiant,couleurPrincipale:S.app.couleur.toUpperCase(),apparence:S.app.apparence},
+  design:S.app.style==="magazine"?{style:"magazine",typographie:{ios:"Helvetica Neue Light",android:"sans-serif-light (Roboto Light)",repli:"Arial"},graisseTitres:300,images:"pleine largeur",coins:0,couleurs:"monochrome (noir sur blanc, inversé en mode sombre)",rubriques:"barre horizontale en haut des actualités",article:{chapo:true,auteur:true,aLireEgalement:4}}:{style:"standard",typographie:"police système",coins:"arrondis",couleurs:"couleur principale"},
+  icone:{glyphe:S.app.glyphe,ios:{format:"Icon Composer (couches)",variantes:["defaut","sombre","transparente","teintee"]},android:{adaptative:true,coucheMonochrome:true}},
+  plateformes:{
+   ios:{sdk:"iOS 26 (Xcode 26)",versionMinimale:"17.0",design:"Liquid Glass",navigation:"SwiftUI TabView + NavigationStack",grandEcran:"barre latérale (sidebarAdaptable)"},
+   android:{targetSdk:36,minSdk:26,design:"Material 3 Expressive",bordABord:true,retourPredictif:true,grandEcran:"rail de navigation à partir de 600 dp"}},
+  navigation:{type:S.navigation,ongletsVisibles:S.navigation==="onglets"?Math.min(S.ecrans.length,S.ecrans.length>5?4:5):null},
+  permissions:loc?{localisation:{ios:"NSLocationWhenInUseUsageDescription",android:"ACCESS_FINE_LOCATION",message:`${S.app.nom} utilise votre position pour afficher les lieux proches.`}}:{},
+  ecrans:S.ecrans.map(parseScreen)};
+}
+function renderJson(){$("json").textContent=JSON.stringify(exportObj(),null,2)}
+$("copyJson").addEventListener("click",()=>{const txt=$("json").textContent;
+ navigator.clipboard.writeText(txt).then(()=>toast("JSON copié")).catch(()=>{const r=document.createRange();r.selectNodeContents($("json"));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast("Texte sélectionné : copiez avec Cmd+C")});});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);importCfg(j);toast("Configuration importée")}catch(err){toast("Fichier illisible : ce n’est pas un config.json Machina")}};r.readAsText(f);e.target.value="";});
+function importCfg(j){if(j.format!=="machina-config"||!Array.isArray(j.ecrans))throw 0;
+ const back=o=>{const s={id:o.id||"s"+Math.random().toString(36).slice(2,7),type:TYPES[o.type]?o.type:"presentation",titre:o.titre||"",icone:o.icone===null?"none":(o.icone||"info")};const J=a=>(a||[]).join("\n"),P=(a,ks)=>(a||[]).map(x=>ks.map(k=>x[k]??"").join(" ; ")).join("\n");
+  switch(s.type){case"presentation":Object.assign(s,{mode:o.source==="wordpress"?"Article ou page WordPress":"Saisie manuelle",pageUrl:o.adresse||"",sousTitre:o.sousTitre,texte:o.texte,image:o.image||""});break;case"sections":s.items=J(o.rubriques);break;case"galerie":s.images=J(o.images);break;
+   case"actus":case"story":if(o.accueil&&o.accueil.vignettes)s.mosaique=String(o.accueil.vignettes);Object.assign(s,{fluxType:o.fluxType==="rss"?"RSS":o.fluxType==="youtube"?"YouTube":"WordPress",fluxSource:o.fluxSource,nombreArticles:String(o.nombreArticles||20),rafraichissement:String(o.rafraichissementMinutes||30)});break;
+   case"carte":s.lieux=P(o.lieux,["nom","lat","lng"]);break;case"autour":s.rayon=String(o.rayonKm||10);s.lieux=P(o.lieux,["nom","lat","lng"]);break;
+   case"liste":s.items=P(o.elements,["titre","detail"]);break;case"recherche":Object.assign(s,{placeholder:o.placeholder,alpha:o.indexAlphabetique,items:P(o.elements,["titre","detail"])});break;
+   case"evenements":s.items=P(o.evenements,["date","titre","lieu"]);break;case"contact":Object.assign(s,{texte:o.texte,mail:o.mail,tel:o.tel,adresse:o.adresse});break;
+   case"pdf":s.documents=P(o.documents,["titre","url"]);break;case"web":s.url=o.url;break;}return s};
+ S={app:{nom:j.app?.nom||"",identifiant:j.app?.identifiant||"",couleur:(j.app?.couleurPrincipale||"#2F55E4").toLowerCase(),apparence:j.app?.apparence||"auto",glyphe:ICON_CHOICES.includes(j.icone?.glyphe)?j.icone.glyphe:"star",style:j.design?.style==="standard"?"standard":"magazine"},navigation:NAVS[j.navigation?.type]?j.navigation.type:"onglets",ecrans:j.ecrans.map(back)};
+ sel=0;pv={tab:0,stack:null,drawer:false,home:true};bindIdentity();renderNav();renderEditor();changed();}
+$("resetBtn").addEventListener("click",()=>{S=sample();sel=0;pv={tab:0,stack:null,drawer:false,home:true};bindIdentity();renderNav();renderEditor();changed();$("saveState").textContent="Exemple chargé · Balades Moto";});
+
+/* ---------- Aperçu téléphone ---------- */
+function openScreen(i){
+ const n=S.ecrans.length;pv.article=null;pv.rub=0;pv.storyCat=null;pv.storyIdx=0;
+ if(dev==="wide"&&S.navigation!=="tuiles"){pv.tab=i;pv.stack=null;return}
+ if(S.navigation==="onglets"){if(n>5&&i>=4){pv.tab=4;pv.stack=i}else{pv.tab=i;pv.stack=null}}
+ else if(S.navigation==="tuiles"){pv.home=false;pv.stack=i}
+ else {pv.tab=i;pv.drawer=false}
+}
+function body(s){
+ const L=lines;
+ switch(s.type){
+  case"presentation":if(isWpPres(s))return presBody(s);return`<div class="ph" style="min-height:150px">${s.image?esc(s.image.split("/").pop()):"Image d’en-tête"}</div>
+   ${s.sousTitre?`<b style="font-size:16px">${esc(s.sousTitre)}</b>`:""}<p style="margin:0;color:var(--pmu);white-space:pre-wrap">${esc(s.texte||"Votre texte de présentation.")}</p>`;
+  case"sections":return L(s.items).length?`<div class="pgroup">${L(s.items).map(t=>`<div class="pl"><span class="t"><b>${esc(t)}</b></span>${ic("chev",16)}</div>`).join("")}</div>`:`<div class="pempty">Ajoutez des rubriques.</div>`;
+  case"galerie":{const im=L(s.images);return im.length?`<div class="pgal">${im.map(u=>`<div class="ph">${esc(u.split("/").pop())}</div>`).join("")}</div>`:`<div class="pempty">Ajoutez des images.</div>`}
+  case"actus":return actusBody(s);
+  case"story":return storyRoute(s);
+  case"actus-demo":{let host="";try{host=new URL(s.fluxSource).host}catch(e){}
+   const art=["Les nouveautés de la saison","Essai : le nouveau trail de 900 cm³","Préparer sa moto pour l’hiver","Sécurité : bien choisir son casque"];
+   return`<div class="ph" style="min-height:160px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;font-family:inherit"><small style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.85">À la une</small><b style="font-size:16px;font-family:inherit">${art[0]}</b></div>
+   <div class="pgroup">${art.slice(1).map((t,i)=>`<div class="pl"><div class="ph" style="min-height:48px;width:54px;flex:none;padding:0;border-radius:9px"></div><span class="t"><b>${t}</b><small>il y a ${i+2} h</small></span></div>`).join("")}</div>
+   <p class="pnote">${s.fluxType||"WordPress"} · ${esc(host||"adresse à renseigner")} · ${esc(s.nombreArticles||20)} articles</p>`}
+  case"carte":case"autour":{const pts=L(s.lieux).map(parts).filter(p=>p.length>=3&&!isNaN(+p[1])&&!isNaN(+p[2]));
+   const la=pts.map(p=>+p[1]),ln=pts.map(p=>+p[2]);const mn=a=>Math.min(...a),mx=a=>Math.max(...a);
+   const pos=p=>{const x=ln.length>1&&mx(ln)!==mn(ln)?15+70*(+p[2]-mn(ln))/(mx(ln)-mn(ln)):50,y=la.length>1&&mx(la)!==mn(la)?80-60*(+p[1]-mn(la))/(mx(la)-mn(la)):50;return`left:${x}%;top:${y}%`};
+   return`<div class="pmap"><div class="road"></div>${s.type==="autour"?'<div class="me"></div>':""}${pts.map(p=>`<span class="pin" style="${pos(p)}">${ic("pin",24,2.2)}</span>`).join("")}</div>
+   <div class="pgroup">${pts.map((p,i)=>`<div class="pl"><span class="t"><b>${esc(p[0])}</b><small>${s.type==="autour"?`à ${(1.2+i*1.7).toFixed(1).replace(".",",")} km`:`${(+p[1]).toFixed(3)}, ${(+p[2]).toFixed(3)}`}</small></span>${ic("chev",16)}</div>`).join("")||'<div class="pempty">Ajoutez des lieux.</div>'}</div>
+   ${s.type==="autour"?`<p class="pnote">Rayon ${esc(s.rayon||10)} km autour de l’utilisateur</p>`:""}`}
+  case"liste":return L(s.items).length?`<div class="pgroup">${L(s.items).map(l=>{const p=parts(l);return`<div class="pl"><span class="t"><b>${esc(p[0])}</b>${p[1]?`<small>${esc(p[1])}</small>`:""}</span>${ic("chev",16)}</div>`}).join("")}</div>`:`<div class="pempty">Ajoutez des éléments.</div>`;
+  case"recherche":{const it=L(s.items).map(parts).sort((a,b)=>a[0].localeCompare(b[0],"fr"));
+   return`<div class="psearch">${ic("search",15)}<span>${esc(s.placeholder||"Rechercher")}</span></div>
+   ${it.length?`<div class="pgroup">${it.map(p=>`<div class="pl"><span class="t"><b>${esc(p[0])}</b>${p[1]?`<small>${esc(p[1])}</small>`:""}</span></div>`).join("")}</div>`:`<div class="pempty">Ajoutez des entrées.</div>`}
+   ${s.alpha?`<div class="alpha">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter((_,i)=>i%2===0).map(c=>`<span>${c}</span>`).join("")}</div>`:""}`}
+  case"evenements":{const M=["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"];const ev=L(s.items).map(parts);
+   return ev.length?`<div class="pgroup">${ev.map(p=>{const d=p[0].split("-");return`<div class="pl"><span class="pdate"><b>${esc(d[2]||"?")}</b><small>${M[+d[1]-1]||"?"}</small></span><span class="t"><b>${esc(p[1]||"")}</b><small>${esc(p[2]||"")}</small></span>${ic("chev",16)}</div>`}).join("")}</div>`:`<div class="pempty">Ajoutez des événements.</div>`}
+  case"contact":return`${s.texte?`<p style="margin:0;color:var(--pmu)">${esc(s.texte)}</p>`:""}
+   ${s.tel?`<button class="pbtn">${ic("phone",16)}Appeler</button>`:""}${s.mail?`<button class="pbtn sec">${ic("mail",16)}Écrire un e-mail</button>`:""}
+   <div class="pgroup">${s.tel?`<div class="pl"><span class="t"><small>Téléphone</small><b>${esc(s.tel)}</b></span></div>`:""}${s.mail?`<div class="pl"><span class="t"><small>E-mail</small><b>${esc(s.mail)}</b></span></div>`:""}${s.adresse?`<div class="pl"><span class="t"><small>Adresse</small><b style="white-space:normal">${esc(s.adresse)}</b></span>${ic("map",16)}</div>`:""}</div>`;
+  case"pdf":{const d=L(s.documents).map(parts);return d.length?`<div class="pgroup">${d.map(p=>`<div class="pl"><span style="color:var(--a)">${ic("doc",22)}</span><span class="t"><b>${esc(p[0])}</b><small>PDF</small></span>${ic("share",16)}</div>`).join("")}</div>`:`<div class="pempty">Ajoutez des documents.</div>`}
+  case"web":{if(!isHttps(s.url))return`<div class="psearch" style="justify-content:center">adresse à renseigner</div><div class="pempty">Saisissez une adresse commençant par https:// pour voir la page ici.</div>`;
+   const host=new URL(s.url).host;
+   return`<div class="pweb"><div class="purl">${ic("globe",13)}<span>${esc(host)}</span><a href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="Ouvrir la page dans un nouvel onglet" title="Ouvrir dans un nouvel onglet">${ic("share",14)}</a></div>
+   <div class="pframe" data-src="${esc(s.url)}">${frameBlocked?`<div class="pframe-msg"><b>Aperçu en direct bloqué ici</b>La page claude.ai interdit d’afficher un autre site à l’intérieur. Ouvrez le générateur en fichier local sur votre Mac pour voir la page dans le téléphone.<a href="${esc(s.url)}" target="_blank" rel="noopener">Ouvrir ${esc(host)}</a></div>`:`<div class="pframe-msg">Chargement de ${esc(host)}…<small>Page blanche ? Le site refuse peut-être l’affichage dans un cadre (X-Frame-Options). L’app, elle, l’affichera normalement.</small></div>`}</div></div>`}
+ }return""}
+function magBar(title,{back,menu,s}){
+
+ const st=s&&isFeed(s.type)?feeds[curFeedKey(s)]:null;
+ if(st&&st.status==="ok"&&pv.article!=null&&st.items[pv.article])
+  return`<div class="m-head m-detail"><button data-pv="artback" aria-label="Fermer l’article">${ic("close",22,1.4)}</button><span></span><span class="m-ic">${ic("bookmark",20,1.3)}${ic("share",20,1.3)}</span></div>`;
+ const left=back?`<button data-pv="back" aria-label="Retour">${ic("back",20,1.4)}</button>`:menu?`<button data-pv="menu" aria-label="Menu">${ic("menu",20,1.3)}</button>`:`<span class="m-ic">${ic("user",20,1.3)}</span>`;
+ const showTitle=!(s&&isFeed(s.type)&&!storyOnHome(s))&&title!==S.app.nom;
+ return`<div class="m-head">${left}<div class="m-word">${esc(S.app.nom||"Mon app")}</div><span class="m-ic">${ic("search",19,1.3)}</span></div>${showTitle?`<div class="m-title">${esc(title)}</div>`:""}`;
+}
+function bar(title,{back=false,menu=false,s=null}={}){
+ if(s&&s.type==="story"&&pv.article==null&&!storyOnHome(s)){const st=feeds[curFeedKey(s)];if(st&&st.status==="ok"&&st.items.length)return""}
+ if(S.app.style==="magazine")return magBar(title,{back,menu,s});
+ const g=plat==="ios"?' class="glass"':"";
+ const left=back?`<button data-pv="back" aria-label="Retour"${g}>${ic("back",18,2.2)}</button>`:menu?`<button data-pv="menu" aria-label="Menu"${g}>${ic("menu",18,2)}</button>`:"<span></span>";
+ if(plat==="android")return`<div class="p-bar">${back||menu?`<div class="tools" style="color:var(--pfg)">${left}</div>`:""}<h3>${esc(title)}</h3></div>`;
+ return`<div class="p-bar"><div class="tools">${left}<span></span></div><h3>${esc(title)}</h3></div>`;
+}
+function tabsHtml(items,active){
+ const si=plat==="ios"&&items.length>1?items.findIndex(t=>t.type==="recherche"):-1;
+ const btn=(t,i)=>`<button role="tab" data-tab="${i}" aria-selected="${i===active}"><span class="pill">${ic(t.icone,21)}</span><span class="l">${esc(t.titre)}</span></button>`;
+ return`<nav class="p-tabs${si>=0?" hasSearch":""}" role="tablist">${items.map((t,i)=>i===si?"":btn(t,i)).join("")}</nav>`+
+  (si>=0?`<button class="p-searchtab" data-tab="${si}" aria-selected="${si===active}" aria-label="${esc(items[si].titre)}">${ic("search",22,2)}</button>`:"");}
+function renderPhone(){
+ const ph=$("phone"),n=S.ecrans.length;immersive=false;
+ ph.className="phone "+plat+(ptheme==="dark"?" dark":"")+(dev==="wide"?" wide":"")+(S.app.style==="magazine"?" mag":"");ph.style.setProperty("--a",S.app.couleur);
+ document.querySelector(".grid").classList.toggle("wide",dev==="wide");
+ const status=`<div class="p-status"><span>9:41</span><span>●●● ▮</span></div>`;
+ let html=status;
+ if(dev==="wide"&&S.navigation!=="tuiles"){
+  if(pv.tab>=n)pv.tab=0;const s=S.ecrans[pv.tab];
+  html+=`<div class="p-split"><nav class="p-rail" aria-label="Navigation">${S.ecrans.map((x,i)=>`<button data-rail="${i}" aria-selected="${i===pv.tab}"><span>${ic(x.icone,20)}</span><span>${esc(x.titre)}</span></button>`).join("")}</nav><div class="p-main">${bar(s.titre,{s})}<div class="p-body">${body(s)}</div></div></div>`;
+ } else if(S.navigation==="onglets"){
+  const more=n>5,vis=more?S.ecrans.slice(0,4):S.ecrans.slice();
+  const items=more?[...vis,{titre:"Plus",icone:"more"}]:vis;
+  if(pv.tab>=items.length)pv.tab=0;
+  if(more&&pv.tab===4){
+   if(pv.stack!=null&&S.ecrans[pv.stack]){const s=S.ecrans[pv.stack];html+=bar(s.titre,{back:true,s})+`<div class="p-body">${body(s)}</div>`}
+   else html+=bar("Plus")+`<div class="p-body"><div class="pgroup">${S.ecrans.slice(4).map((s,k)=>`<button class="pl" data-open="${k+4}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--pline);border-radius:0;color:inherit;text-align:left"><span style="color:var(--a)">${ic(s.icone,20)}</span><span class="t"><b>${esc(s.titre)}</b></span>${ic("chev",16)}</button>`).join("")}</div></div>`;
+  } else {const s=S.ecrans[pv.tab];html+=bar(s.titre,{s})+`<div class="p-body">${body(s)}</div>`}
+  html+=tabsHtml(items,pv.tab);
+ } else if(S.navigation==="tuiles"){
+  if(pv.home||pv.stack==null||!S.ecrans[pv.stack])html+=bar(S.app.nom||"Mon app")+`<div class="p-body"><div class="ptiles">${S.ecrans.map((s,i)=>`<button class="ptile" data-open="${i}"><span class="i">${ic(s.icone,18)}</span>${esc(s.titre)}</button>`).join("")}</div></div>`;
+  else{const s=S.ecrans[pv.stack];html+=bar(s.titre,{back:true,s})+`<div class="p-body">${body(s)}</div>`}
+ } else {
+  if(pv.tab>=n)pv.tab=0;const s=S.ecrans[pv.tab];
+  html+=bar(s.titre,{menu:true,s})+`<div class="p-body">${body(s)}</div>`;
+  if(pv.drawer)html+=`<div class="pdrawer"><div class="sheet"><b class="app">${esc(S.app.nom)}</b>${S.ecrans.map((x,i)=>`<button data-open="${i}" aria-selected="${i===pv.tab}"><span style="color:var(--a)">${ic(x.icone,20)}</span>${esc(x.titre)}</button>`).join("")}</div><button class="scrim" data-pv="close" aria-label="Fermer le menu"></button></div>`;
+ }
+ html+=`<span class="p-home-ind" aria-hidden="true"></span>`;
+ html+=viewerHtml();
+ ph.innerHTML=html;
+ ph.classList.toggle("immersive",immersive);
+ mountWeb();mountFeed();mountViewer();mountStory();
+}
+/* ---------- Flux réel (WordPress, Machina Flux, RSS) ---------- */
+const feeds={};let connectBlocked=false,feedTimer;
+const decode=h=>{try{return new DOMParser().parseFromString(String(h||""),"text/html").body.textContent.replace(/\s+/g," ").trim()}catch(e){return String(h||"")}};
+const httpUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
+function cleanHtml(html){
+ const doc=new DOMParser().parseFromString(String(html||""),"text/html");
+ const keep=new Set(["P","H2","H3","H4","STRONG","B","EM","I","A","UL","OL","LI","IMG","BR","BLOCKQUOTE","FIGURE","FIGCAPTION"]);
+ const drop=new Set(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","FORM","INPUT","BUTTON","SELECT","TEXTAREA","NOSCRIPT","SVG","VIDEO","AUDIO","LINK","META"]);
+ (function walk(node){[...node.children].forEach(el=>{
+  if(drop.has(el.tagName)){el.remove();return}
+  walk(el);
+  if(!keep.has(el.tagName)){el.replaceWith(...el.childNodes);return}
+  [...el.attributes].forEach(a=>{const n=a.name;if(!((n==="href"||n==="src")&&httpUrl(a.value))&&n!=="alt")el.removeAttribute(n)});
+  if(el.tagName==="A"){el.setAttribute("target","_blank");el.setAttribute("rel","noopener")}
+  if(el.tagName==="IMG"){el.setAttribute("loading","lazy");el.setAttribute("referrerpolicy","no-referrer");if(el.getAttribute("src"))el.setAttribute("data-view",el.getAttribute("src"))}
+ })})(doc.body);
+ return doc.body.innerHTML;
+}
+/* Site WordPress relais pour YouTube : celui d'un autre écran de flux relié à WordPress. */
+function wpOrigin(except){for(const x of S.ecrans){if(x===except||!isFeed(x.type)||(x.fluxType||"WordPress")!=="WordPress")continue;
+ try{const u=new URL(x.fluxSource);if(u.protocol!=="https:")continue;const wj=u.pathname.indexOf("/wp-json");return u.origin+(wj>0?u.pathname.slice(0,wj):"")}catch(e){}}return""}
+function feedCandidates(s){
+ const src=(s.fluxSource||"").trim(),n=Math.min(50,Math.max(1,+s.nombreArticles||10));let u;
+ if((s.fluxType||"")==="YouTube"){
+  if(/\/machina\/v1\/youtube/.test(src)&&isHttps(src))return[src];
+  const o=wpOrigin(s);if(!src||!o)return[];
+  return[`${o}/wp-json/machina/v1/youtube?chaine=${encodeURIComponent(src)}&par_page=${Math.min(15,n)}`];
+ }
+ try{u=new URL(src)}catch(e){return[]}
+ if((s.fluxType||"")==="RSS")return[u.href];
+ const p=u.pathname+u.search;
+ if(/machina\/v1\/articles/.test(p)){if(!u.searchParams.has("par_page"))u.searchParams.set("par_page",n);return[u.href]}
+ if(/wp\/v2\//.test(p)){if(!u.searchParams.has("_embed"))u.searchParams.set("_embed","1");if(!u.searchParams.has("per_page"))u.searchParams.set("per_page",n);return[u.href]}
+ if(/rest_route=\/(machina\/v1\/articles|wp\/v2\/)|\/feed\/?$|\.xml$|\.rss$/.test(p))return[u.href];
+ const wj=u.pathname.indexOf("/wp-json");
+ const base=(u.origin+(wj>=0?u.pathname.slice(0,wj):u.pathname)).replace(/\/+$/,"");
+ return[`${base}/wp-json/machina/v1/articles?par_page=${n}`,`${base}/wp-json/wp/v2/posts?_embed=1&per_page=${n}`];
+}
+function normalize(data,text){
+ if(data&&Array.isArray(data.categories)&&!data.articles)throw new Error("catalogue");
+ if(data&&Array.isArray(data.articles))return data.articles.map(a=>({titre:decode(a.titre),extrait:decode(a.extrait),date:a.date,lien:a.lien,
+  auteur:a.auteur||"",video:httpUrl(a.video),youtube:a.youtube&&/^[\w-]{11}$/.test(a.youtube.id)?{id:a.youtube.id,vertical:a.youtube.format==="vertical"}:null,secours:httpUrl(a.image&&a.image.secours),legende:(a.image&&a.image.legende)||"",image:httpUrl(a.image&&(a.image.grande||a.image.url)),vignette:httpUrl(a.image&&(a.image.vignette||a.image.url)),cat:(a.categories||[]).map(c=>c.nom).join(", "),contenu:a.contenu||""}));
+ if(Array.isArray(data))return data.map(p=>{const m=p._embedded&&p._embedded["wp:featuredmedia"]&&p._embedded["wp:featuredmedia"][0];const sz=m&&m.media_details&&m.media_details.sizes||{};
+  const terms=(p._embedded&&p._embedded["wp:term"]&&p._embedded["wp:term"][0])||[];
+  return{auteur:(p._embedded&&p._embedded.author&&p._embedded.author[0]&&p._embedded.author[0].name)||"",legende:m&&m.caption?decode(m.caption.rendered):"",titre:decode(p.title&&p.title.rendered),extrait:decode(p.excerpt&&p.excerpt.rendered),date:p.date_gmt?p.date_gmt+"Z":p.date,lien:p.link,
+   image:httpUrl((sz.large||sz.full||{}).source_url||(m&&m.source_url)),vignette:httpUrl((sz.medium||sz.thumbnail||{}).source_url||(m&&m.source_url)),cat:terms.map(t=>decode(t.name)).join(", "),contenu:(p.content&&p.content.rendered)||""}});
+ if(text&&/^\s*</.test(text)){const x=new DOMParser().parseFromString(text,"text/xml");const items=[...x.querySelectorAll("item, entry")];
+  if(!items.length)throw new Error("format");
+  return items.map(it=>{const g=t=>{const e=it.getElementsByTagName(t)[0];return e?e.textContent:""};
+   const enc=it.querySelector("enclosure[url]")||it.getElementsByTagName("media:content")[0]||it.getElementsByTagName("media:thumbnail")[0];
+   const img=enc?httpUrl(enc.getAttribute("url")):"";const linkEl=it.querySelector("link");
+   const html=g("content:encoded")||g("description")||g("summary")||g("content");
+   return{auteur:decode(g("dc:creator")||g("name")),titre:decode(g("title")),extrait:decode(html).slice(0,220),date:g("pubDate")||g("published")||g("updated"),lien:linkEl?(linkEl.getAttribute("href")||linkEl.textContent):"",image:img,vignette:img,cat:"",contenu:html}});}
+ throw new Error("format");
+}
+async function loadFeed(key,cands){
+ feeds[key]={status:"loading"};
+ let last=null;
+ for(const url of cands){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+  try{
+   const r=await fetch(url,{signal:ctl.signal});clearTimeout(t);
+   if(!r.ok){last={code:r.status,url};continue}
+   const text=await r.text();let data=null;try{data=JSON.parse(text)}catch(e){}
+   const items=normalize(data,text);
+   feeds[key]={status:"ok",items,url,at:new Date(),kind:data&&data.articles?"Machina Flux":Array.isArray(data)?"API WordPress":"RSS"};
+   renderPhone();return;
+  }catch(e){clearTimeout(t);last={err:e.name==="AbortError"?"timeout":(e.message==="format"||e.message==="catalogue")?e.message:"network",url}}
+ }
+ feeds[key]={status:"err",...last,tried:cands};renderPhone();
+}
+function feedError(st){
+ if(connectBlocked)return"Sur claude.ai, l’aperçu ne peut pas se connecter à d’autres sites. Ouvrez la version locale (MachinaStudio.html) sur votre Mac, ou collez le JSON dans le champ « Coller le JSON du flux » à gauche.";
+ if(st.err==="catalogue")return"Cette adresse est le catalogue des flux, pas un flux d’articles. Cliquez sur « Lister les catégories du site » ou copiez l’adresse d’une catégorie dans le menu Machina de WordPress.";
+ if(st.code===404)return`Le site répond 404 : aucun flux à cette adresse. Vérifiez l’adresse, ou que l’extension Machina Flux est bien activée.`;
+ if(st.code===401||st.code===403)return`Accès refusé (${st.code}) : une extension de sécurité ou le pare-feu de l’hébergeur bloque l’API REST.`;
+ if(st.code)return`Le site répond avec une erreur ${st.code}.`;
+ if(st.err==="timeout")return"Le site n’a pas répondu en 12 secondes.";
+ if(st.err==="format")return"La réponse n’est ni un flux JSON WordPress ni un flux RSS.";
+ return"Le navigateur n’a pas pu lire la réponse du site. Souvent, un cache ou un pare-feu de l’hébergeur retire l’autorisation de lecture (CORS). Installez Machina Flux 0.1.2, videz le cache du site, ou collez le JSON à gauche.";
+}
+const triedLinks=st=>(st.tried||[]).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--a);overflow-wrap:anywhere">${esc(u.replace(/^https:\/\//,""))}</a>`).join("<br>");
+const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.now()-t)/60000);
+ if(m<60)return`il y a ${Math.max(1,m)} min`;if(m<1440)return`il y a ${Math.round(m/60)} h`;if(m<10080)return`il y a ${Math.round(m/1440)} j`;
+ return t.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})};
+const bg=u=>u?`background-image:url('${esc(u).replace(/'/g,"%27")}')`:"";
+function actusBody(s,over){
+ if(!over&&(s.fluxType||"")==="YouTube"&&!feedCandidates(s).length)return`<div class="pfeedmsg"><b>Flux YouTube</b>${esc(ytHelp(s))}</div><div class="pdemo">${body({...s,type:"actus-demo"})}</div>`;
+ if(!over&&(s.fluxType||"")!=="YouTube"&&!isHttps(s.fluxSource))return`<div class="pfeedmsg">Saisissez l’adresse https du site WordPress ou d’un flux pour voir les vrais articles.</div><div class="pdemo">${body({...s,type:"actus-demo"})}</div>`;
+ const cands=over||feedCandidates(s),key=cands.join("|");const st=feeds[key];
+ if(!st||st.status==="loading")return`<div class="pfeed" data-key="${esc(key)}"><div class="pskel" style="height:180px"></div>${[1,2,3].map(()=>`<div style="display:flex;gap:10px;margin-top:10px"><div class="pskel" style="width:58px;height:58px"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="pskel" style="height:12px"></div><div class="pskel" style="height:12px;width:60%"></div></div></div>`).join("")}<p class="pnote">Chargement du flux…</p></div>`;
+ if(st.status==="err")return`<div class="pfeedmsg"><b>Flux non chargé</b>${esc(feedError(st))}${st.tried&&!connectBlocked?`<small>Adresses essayées (touchez pour les ouvrir) :<br>${triedLinks(st)}</small>`:""}${connectBlocked?"":`<button data-pv="reload" data-key="${esc(key)}">Réessayer</button>`}</div><p class="pnote">Exemple simulé :</p><div class="pdemo">${body({...s,type:"actus-demo"})}</div>`;
+ if(s.type==="story"&&pv.article==null)return storyBody(s,st);
+ if(S.app.style==="magazine")return magActus(s,st,key);
+ const it=st.items;
+ if(pv.article!=null&&it[pv.article]){const a=it[pv.article];
+  return`<div class="pdetail"><button class="back" data-pv="artback">${ic("back",15,2.4)}${esc(s.titre)}</button>
+  ${a.cat?`<span class="meta" style="color:var(--a);text-transform:uppercase;letter-spacing:.05em">${esc(a.cat)}</span>`:""}<h4>${esc(a.titre)}</h4><span class="meta">${esc(ago(a.date))}</span>
+  ${a.youtube?ytEmbed(a,""):a.image?`<img class="cover" src="${esc(a.image)}" data-view="${esc(a.image)}" data-cap="${esc(a.legende||"")}" alt="" referrerpolicy="no-referrer">`:""}
+  <div class="html">${a.contenu?cleanHtml(a.contenu):`<p>${esc(a.extrait)}</p>`}</div>
+  ${a.lien?`<a class="pbtn sec" style="text-decoration:none" href="${esc(a.lien)}" target="_blank" rel="noopener">${ic("globe",15)}Voir sur le site</a>`:""}</div>`;}
+ if(!it.length)return`<div class="pempty">Le flux répond mais ne contient aucun article.</div>`;
+ const [h,...rest]=it;
+ return`<button class="phero" data-art="0" style="${bg(h.image)}"><span><small>${esc(h.cat||"À la une")}</small><b>${esc(h.titre)}</b></span></button>
+ ${rest.length?`<div class="pgroup">${rest.map((a,i)=>`<button class="part" data-art="${i+1}"><span class="th${a.youtube?" yt":""}" style="${bg(a.vignette)}"></span><span class="t"><b>${esc(a.titre)}</b><small>${esc([a.cat.split(",")[0],ago(a.date)].filter(Boolean).join(" · "))}</small></span></button>`).join("")}</div>`:""}
+ <div class="pfeedmsg ok">${it.length} article${it.length>1?"s":""} chargé${it.length>1?"s":""} via ${st.kind} à ${st.at.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}<button data-pv="reload" data-key="${esc(key)}">Recharger</button></div>`;
+}
+/* ---------- YouTube : lecteur officiel (youtube-nocookie), relais par Machina Flux ---------- */
+let ytBlocked=false;
+function ytHelp(s){
+ if(!(s.fluxSource||"").trim())return"Collez l’adresse de la chaîne YouTube (youtube.com/@nom), son identifiant UC… ou l’adresse d’une playlist.";
+ return"Pour lire YouTube, le générateur passe par votre site WordPress (extension Machina Flux 0.2) : ajoutez d’abord un écran Actualités relié à votre site, ou collez ici l’adresse donnée par l’onglet YouTube du menu Machina.";
+}
+function ytEditorHint(s){const o=wpOrigin(s);
+ if(/\/machina\/v1\/youtube/.test(s.fluxSource||""))return"Adresse fournie par l’extension Machina Flux : les vidéos sont lues via votre site.";
+ return o?`Collez la chaîne (youtube.com/@nom, UC… ou playlist). Les vidéos passent par votre site ${o.replace(/^https:\/\//,"")} (extension Machina Flux 0.2 requise). YouTube fournit les 15 dernières vidéos.`:ytHelp({fluxSource:"x"});}
+function ytSrc(id,auto){return`https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0&enablejsapi=1${auto?`&autoplay=1&mute=1&controls=0&loop=1&playlist=${id}`:""}`}
+function ytEmbed(a,cls){const id=a.youtube.id;
+ if(ytBlocked)return`<a class="yt-off ${cls}${a.youtube.vertical?" v":""}" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" style="${bg(a.image)}"><span class="yt-btn">${ic("play",22,0)}</span><small>Regarder sur YouTube</small></a>`;
+ return`<div class="yt-frame ${cls}${a.youtube.vertical?" v":""}"><iframe src="${ytSrc(id,false)}" title="${esc(a.titre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;}
+function ytCmd(f,func){try{f.contentWindow.postMessage(JSON.stringify({event:"command",func,args:[]}),"*")}catch(e){}}
+document.addEventListener("securitypolicyviolation",e=>{
+ if(ytBlocked||!/youtube/.test(e.blockedURI||""))return;
+ ytBlocked=true;$("phone").querySelectorAll(".st-yt iframe").forEach(f=>f.remove());renderPhone();
+});
+
+/* ---------- Présentation : un article ou une page WordPress ---------- */
+const isWpPres=s=>(s.mode||"")==="Article ou page WordPress";
+function fieldShown(s,k){
+ if(s.type==="presentation"){if(isWpPres(s))return!["sousTitre","texte","image"].includes(k);return k!=="pageUrl"}
+ return true;
+}
+function presCandidates(s){let u;try{u=new URL((s.pageUrl||"").trim())}catch(e){return[]}
+ if(/\/wp-json\/|rest_route=/.test(u.href))return[u.href];
+ const slug=u.pathname.replace(/\/+$/,"").split("/").pop();
+ const c=[`${u.origin}/wp-json/machina/v1/contenu?url=${encodeURIComponent(u.href)}`];
+ if(slug)c.push(`${u.origin}/wp-json/wp/v2/pages?slug=${encodeURIComponent(slug)}&_embed=1`,`${u.origin}/wp-json/wp/v2/posts?slug=${encodeURIComponent(slug)}&_embed=1`);
+ return c;
+}
+function presBody(s){
+ if(!isHttps(s.pageUrl))return`<div class="pfeedmsg">Collez l’adresse https d’un article ou d’une page de votre site WordPress (celle que vous voyez dans le navigateur).</div>`;
+ const cands=presCandidates(s),key=cands.join("|"),st=feeds[key];
+ if(!st||st.status==="loading")return`<div class="pfeed" data-key="${esc(key)}"><div class="pskel" style="height:200px"></div><div class="pskel" style="height:22px;margin-top:12px"></div><div class="pskel" style="height:12px;width:70%;margin-top:8px"></div><p class="pnote">Chargement de la page…</p></div>`;
+ if(st.status==="err")return`<div class="pfeedmsg"><b>Page non chargée</b>${esc(feedError(st))}${st.tried&&!connectBlocked?`<small>Adresses essayées :<br>${triedLinks(st)}</small>`:""}${connectBlocked?"":`<button data-pv="reload" data-key="${esc(key)}">Réessayer</button>`}</div>`;
+ const a=(st.items||[]).find(x=>x.titre||x.contenu);
+ if(!a)return`<div class="pfeedmsg"><b>Page introuvable</b>Aucun article ni page publié ne correspond à cette adresse.<button data-pv="reload" data-key="${esc(key)}">Réessayer</button></div>`;
+ const img=a.image?`<img class="cover" src="${esc(a.image)}" data-view="${esc(a.image)}" data-cap="${esc(a.legende||"")}" alt="" referrerpolicy="no-referrer">`:"";
+ if(S.app.style==="magazine")return`<div class="m-art">${img}<h4>${esc(a.titre)}</h4>${a.extrait?`<p class="chapo">${esc(a.extrait)}</p>`:""}<div class="html">${cleanHtml(a.contenu)}</div></div>`;
+ return`<div class="pdetail">${img}<h4>${esc(a.titre)}</h4>${a.extrait?`<p style="margin:0;font-weight:600">${esc(a.extrait)}</p>`:""}<div class="html">${cleanHtml(a.contenu)}</div></div>`;
+}
+
+/* ---------- Flux vertical : accueil en mosaïque par catégorie ---------- */
+function withPar(url,s){try{const u=new URL(url);if(/machina\/v1\/articles/.test(u.pathname+u.search)&&!u.searchParams.has("par_page"))u.searchParams.set("par_page",Math.min(50,Math.max(1,+s.nombreArticles||10)));return u.href}catch(e){return url}}
+function curFeedKey(s){const sc=s.type==="story"?pv.storyCat:null;return sc&&sc.url?withPar(sc.url,s):feedCandidates(s).join("|")}
+const storyOnHome=s=>s.type==="story"&&+s.mosaique>0&&!pv.storyCat&&pv.article==null;
+function storyRoute(s){
+ if(storyOnHome(s))return storyMosaic(s,+s.mosaique);
+ const sc=pv.storyCat;
+ if(sc&&sc.url)return actusBody(s,[withPar(sc.url,s)]);
+ return actusBody(s);
+}
+function siteOrigin(s){if((s.fluxType||"WordPress")!=="WordPress")return"";try{const u=new URL(s.fluxSource);const wj=u.pathname.indexOf("/wp-json");return u.origin+(wj>0?u.pathname.slice(0,wj):"")}catch(e){return""}}
+async function loadCatalogue(key,origin){feeds[key]={status:"loading"};
+ try{const r=await fetch(origin+"/wp-json/machina/v1/flux");if(!r.ok)throw 0;const j=await r.json();
+  feeds[key]={status:"ok",cats:(j.categories||[]).filter(c=>c.nombre>0).sort((a,b)=>b.nombre-a.nombre).map(c=>({nom:decode(c.nom),url:c.machina,image:httpUrl(c.image)}))};}
+ catch(e){feeds[key]={status:"err"}}
+ renderPhone();}
+function storyMosaic(s,n){
+ const origin=siteOrigin(s);let tiles=null;
+ if(origin){const ck="cat|"+origin,cs=feeds[ck];
+  if(!cs){feeds[ck]={status:"loading",pending:true};setTimeout(()=>{if(feeds[ck]&&feeds[ck].pending){feeds[ck].pending=false;loadCatalogue(ck,origin)}},300)}
+  if(feeds[ck].status==="loading")return mosSkeleton(n);
+  if(feeds[ck].status==="ok"&&feeds[ck].cats.length)tiles=feeds[ck].cats.slice(0,n);
+ }
+ if(!tiles){ // Sans l'extension : catégories tirées des contenus du flux lui-même.
+  const r=actusBody(s);const st=feeds[feedCandidates(s).join("|")];
+  if(!st||st.status!=="ok")return r;
+  const seen=new Map();st.items.forEach(a=>(a.cat||"").split(",").map(x=>x.trim()).filter(Boolean).forEach(c=>{if(!seen.has(c))seen.set(c,{nom:c,url:null,image:a.image||a.vignette})}));
+  tiles=[...seen.values()].slice(0,n);
+  if(!tiles.length)return actusBody(s);
+  immersive=false;
+ }
+ pv.mosTiles=tiles;
+ const cols=n===9?3:2;
+ return`<div class="mos" style="--c:${cols}">${tiles.map((t,i)=>`<button class="mos-t" data-mos="${i}" style="${bg(t.image)}"><span>${esc(t.nom)}</span></button>`).join("")}</div>
+ <button class="mos-all" data-pv="storyall">Tout voir en plein écran</button>`;
+}
+const mosSkeleton=n=>`<div class="mos" style="--c:${n===9?3:2}">${Array.from({length:n},()=>`<div class="mos-t pskel"></div>`).join("")}</div>`;
+
+/* Flux vertical : un contenu par écran, on glisse verticalement d'un contenu à l'autre. */
+let immersive=false;
+function storyBody(s,st){
+ immersive=true;
+ const sc=pv.storyCat;const it=st.items.map((a,i)=>[a,i]).filter(([a])=>!sc||sc.url||sc.all||(a.cat||"").split(",").map(x=>x.trim()).includes(sc.nom));
+ if(!it.length)return`<div class="pempty" style="color:#fff">Le flux ne contient aucun contenu.</div>`;
+ const who=esc(S.app.nom||"Mon app"),ini=esc((S.app.nom||"M").trim().charAt(0).toUpperCase());
+ return`<div class="st-top">${+s.mosaique?`<button data-pv="storyhome" aria-label="Retour à l’accueil">${ic("back",22,2)}</button>`:"<span></span>"}<b>${esc(sc&&!sc.all?sc.nom:s.titre)}</b><span>${ic("search",20,1.8)}</span></div>
+ <div class="st-feed" data-story="1">${it.map(([a,i],pos)=>`<section class="st-slide" data-i="${i}" data-pos="${pos}" aria-label="${esc(a.titre)}">
+  <div class="st-blur" style="${bg(a.image||a.vignette)}"></div>
+  ${a.youtube?`<img class="st-img" src="${esc(a.image)}" data-fallback="${esc(a.secours||"")}" alt="${esc(a.titre)}" referrerpolicy="no-referrer"><div class="st-yt" data-yt="${a.youtube.id}" data-vert="${a.youtube.vertical?1:0}"></div>`:a.video?`<video class="st-img" src="${esc(a.video)}" ${a.image?`poster="${esc(a.image)}"`:""} muted loop playsinline preload="metadata"></video>`:a.image?`<img class="st-img" src="${esc(a.image)}" alt="${esc(a.titre)}" referrerpolicy="no-referrer" loading="${i<2?"eager":"lazy"}">`:""}
+  <div class="st-shade"></div>
+  <div class="st-side"><span class="st-av">${ini}</span><button aria-label="Ajouter aux favoris" data-like="${i}" aria-pressed="${!!(pv.likes&&pv.likes[i])}">${ic("heart",30,1.5)}</button>${a.youtube?`<button data-sound="1" aria-label="${pv.ytSound?"Couper le son":"Activer le son"}">${ic(pv.ytSound?"sound":"mute",26,2)}</button>`:""}<button aria-label="Enregistrer">${ic("bookmark",26,2)}</button><button aria-label="Partager">${ic("share",26,2)}</button></div>
+  <div class="st-txt"><div class="st-who">${who} <span>· ${esc(ago(a.date))}</span></div>
+   <button class="st-title" data-art="${i}">${esc(a.titre)}</button>
+   ${a.extrait?`<p class="st-ex">${esc(a.extrait)}</p>`:""}<button class="st-more" data-art="${i}">Lire la suite</button>
+   ${firstCat(a)?`<span class="st-cat">${esc(firstCat(a))}</span>`:""}</div>
+ </section>`).join("")}</div>${pv.storyHint===false?"":`<span class="st-hint">Glissez vers le haut ↑</span>`}`;
+}
+function mountStory(){
+ const feed=$("phone").querySelector(".st-feed");if(!feed)return;
+ pv.storyHint=false;
+ if(pv.storyIdx)feed.scrollTop=pv.storyIdx*feed.clientHeight;
+ const play=()=>{const i=Math.round(feed.scrollTop/feed.clientHeight);pv.storyIdx=i;
+  feed.querySelectorAll("video").forEach((v,k)=>{const sl=v.closest(".st-slide");if(+sl.dataset.pos===i){v.play().catch(()=>{})}else v.pause()});
+  feed.querySelectorAll(".st-yt").forEach(box=>{const active=+box.closest(".st-slide").dataset.pos===i;const f=box.querySelector("iframe");
+   if(!active||ytBlocked){if(f)f.remove();return}
+   if(f)return;
+   const W=box.clientWidth,H=box.clientHeight,r=box.dataset.vert==="1"?9/16:16/9;
+   // Remplit tout l'écran, agrandi depuis le centre (proportions conservées).
+   const w=W/H>r?W:H*r,h=W/H>r?W/r:H;
+   const fr=document.createElement("iframe");fr.src=ytSrc(box.dataset.yt,true);fr.title="Vidéo YouTube";fr.allow="autoplay; encrypted-media; picture-in-picture";
+   fr.style.cssText=`width:${w}px;height:${h}px`;fr.addEventListener("load",()=>{if(pv.ytSound)setTimeout(()=>ytCmd(fr,"unMute"),400)});box.appendChild(fr);})};
+ let t;feed.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(play,120)},{passive:true});play();
+ // Glisser à la souris (sur ordinateur) : comme un geste au doigt.
+ let y0=null,moved=false;
+ feed.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;y0=e.clientY;moved=false});
+ feed.addEventListener("pointermove",e=>{if(y0!=null&&Math.abs(e.clientY-y0)>8)moved=true});
+ feed.addEventListener("pointerup",e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;
+  if(Math.abs(dy)>30){feed.scrollBy({top:(dy<0?1:-1)*feed.clientHeight,behavior:"smooth"})}});
+ feed.addEventListener("click",e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+ feed.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();feed.scrollBy({top:(e.key==="ArrowDown"?1:-1)*feed.clientHeight,behavior:"smooth"})}});
+ feed.tabIndex=0;
+}
+
+/* Mise en page « Magazine » du flux : rubriques, une en pleine largeur, liste, article. */
+const hhmm=t=>t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":","H");
+const fmtShort=d=>{const t=new Date(d);if(isNaN(t))return"";return t.toDateString()===new Date().toDateString()?hhmm(t):t.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})};
+const fmtLong=d=>{const t=new Date(d);if(isNaN(t))return"";return t.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+" à "+hhmm(t)};
+const firstCat=a=>(a.cat||"").split(",")[0].trim();
+function magRow(a,i,timeOnly){const t=new Date(a.date),when=timeOnly&&!isNaN(t)?hhmm(t):fmtShort(a.date);
+ return`<button class="m-row" data-art="${i}"><span class="th${a.youtube?" yt":""}" style="${bg(a.vignette)}"></span><span class="t"><b>${esc(a.titre)}</b><small>${firstCat(a)?`<strong>${esc(firstCat(a))}</strong>`:""}${esc(when)}</small></span></button>`}
+function dayLabel(d){if(isNaN(d))return"";const today=new Date(),y=new Date();y.setDate(today.getDate()-1);
+ if(d.toDateString()===today.toDateString())return"Aujourd’hui";if(d.toDateString()===y.toDateString())return"Hier";
+ return d.toLocaleDateString("fr-FR",d.getFullYear()===today.getFullYear()?{day:"numeric",month:"long"}:{day:"numeric",month:"long",year:"numeric"})}
+function magHero(a,i,label){return`<button class="m-hero" data-art="${i}"><span class="img${a.youtube?" yt":""}" style="${bg(a.image)}"></span><span class="mcard"><small>${esc(label)}</small><b>${esc(a.titre)}</b></span></button>`}
+/* Visionneuse : image centrée sur un fond flouté de la même image, plein écran si elle est assez grande. */
+function viewerHtml(){const v=pv.viewer;if(!v)return"";
+ return`<div class="mv${pv.viewerUI===false?" noui":""}" data-pv="viewerui" role="dialog" aria-label="Image en plein écran">
+ <div class="mv-bg" style="${bg(v.src)}"></div>
+ <div class="mv-top"><div class="mv-status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="mv-bar"><button data-pv="closeviewer" aria-label="Fermer l’image">${ic("close",22,1.6)}</button><span class="mv-t">${esc(v.titre)}</span><span class="s">${ic("share",20,1.4)}</span></div></div>
+ <img class="mv-img" src="${esc(v.src)}" alt="${esc(v.cap)}" referrerpolicy="no-referrer">
+ <div class="mv-cap">${v.cap?esc(v.cap):""}</div></div>`}
+function mountViewer(){const im=$("phone").querySelector(".mv-img");if(!im)return;
+ const fit=()=>{if(!im.naturalWidth)return;
+  // 1 080 px et plus : assez grande pour remplir l'écran. Sinon, taille réelle sur un écran de 390 points en @3x.
+  if(im.naturalWidth>=1080)im.classList.add("big");else im.style.width=Math.min(im.parentNode.clientWidth,Math.round(im.naturalWidth*im.parentNode.clientWidth/1170))+"px"};
+ if(im.complete)fit();else im.addEventListener("load",fit,{once:true});}
+function magActus(s,st,key){
+ const all=st.items;
+ if(pv.article!=null&&all[pv.article]){const a=all[pv.article];
+  const others=all.map((x,i)=>i).filter(i=>i!==pv.article).slice(0,4);
+  return`<div class="m-art">${a.youtube?ytEmbed(a,"bleed"):a.image?`<img class="cover" src="${esc(a.image)}" data-view="${esc(a.image)}" data-cap="${esc(a.legende||"")}" alt="" referrerpolicy="no-referrer">`:""}
+   <h4>${esc(a.titre)}</h4>
+   <span class="meta">Publié le <strong>${esc(fmtLong(a.date))}</strong></span>
+   ${a.auteur?`<span class="meta">Par <strong>${esc(a.auteur)}</strong></span>`:""}
+   ${a.extrait?`<p class="chapo">${esc(a.extrait)}</p>`:""}
+   <div class="html">${a.contenu?cleanHtml(a.contenu):""}</div>
+   ${others.length?`<div class="m-also">À lire également</div><div>${others.map(i=>magRow(all[i],i)).join("")}</div>`:""}</div>`;}
+ const cats=[...new Set(all.map(firstCat).filter(Boolean))];
+ const rubs=["À la une",...cats];if(!(pv.rub<rubs.length))pv.rub=0;
+ const idx=all.map((a,i)=>i).filter(i=>pv.rub===0||(all[i].cat||"").split(",").map(x=>x.trim()).includes(rubs[pv.rub]));
+ const rubBar=rubs.length>1?`<nav class="m-rub" aria-label="Rubriques">${rubs.map((r,i)=>`<button data-rub="${i}" aria-selected="${i===pv.rub}">${esc(r)}</button>`).join("")}</nav>`:"";
+ if(!all.length||!idx.length)return rubBar+`<div class="pempty">Aucun article ${all.length?"dans cette rubrique":"dans ce flux"}.</div>`;
+ // Un groupe par jour : chaque journée s'ouvre sur une grande image pleine largeur.
+ const groups=[];idx.forEach(i=>{const d=new Date(all[i].date),k=isNaN(d)?"?":d.toDateString();let g=groups[groups.length-1];if(!g||g.k!==k){g={k,d,items:[]};groups.push(g)}g.items.push(i)});
+ return`${rubBar}${groups.map(g=>{const [h,...rest]=g.items;return`<section class="m-day">${magHero(all[h],h,dayLabel(g.d)||firstCat(all[h])||"À la une")}${rest.length?`<div>${rest.map(i=>magRow(all[i],i,true)).join("")}</div>`:""}</section>`}).join("")}
+ <p class="m-foot">${all.length} article${all.length>1?"s":""} · ${esc(st.kind)} · ${st.at.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}<button data-pv="reload" data-key="${esc(key)}">Recharger</button></p>`;
+}
+function mountFeed(){
+ const box=$("phone").querySelector(".pfeed[data-key]");if(!box)return;
+ const key=box.dataset.key;if(feeds[key])return;
+ clearTimeout(feedTimer);feedTimer=setTimeout(()=>{if(!feeds[key])loadFeed(key,key.split("|"))},600);
+}
+document.addEventListener("securitypolicyviolation",e=>{
+ if(!/connect-src|default-src/.test(e.effectiveDirective||e.violatedDirective)||connectBlocked)return;
+ connectBlocked=true;renderPhone();
+});
+
+/* Liste des catégories du site via l'extension Machina Flux (ou l'API WordPress). */
+async function listCategories(s){
+ const hint=$("catHint"),pick=$("catPick");let origin;
+ try{origin=new URL(s.fluxSource).origin}catch(e){hint.textContent="Saisissez d’abord l’adresse https du site.";return}
+ hint.textContent="Recherche des catégories…";
+ const opts=[];
+ try{const r=await fetch(origin+"/wp-json/machina/v1/flux");if(!r.ok)throw 0;const j=await r.json();
+  (j.categories||[]).forEach(c=>opts.push([c.machina,`${c.nom} (${c.nombre})`]));hint.textContent=`${opts.length} catégories trouvées via l’extension Machina Flux.`;}
+ catch(e){try{const r=await fetch(origin+"/wp-json/wp/v2/categories?per_page=100");if(!r.ok)throw 0;const j=await r.json();
+  j.forEach(c=>opts.push([`${origin}/wp-json/wp/v2/posts?categories=${c.id}&_embed=1`,`${decode(c.name)} (${c.count})`]));hint.textContent=`${opts.length} catégories trouvées via l’API WordPress (installez Machina Flux pour un flux plus complet).`;}
+  catch(e2){hint.textContent=connectBlocked?"Sur claude.ai, la liste ne peut pas être chargée : utilisez la version locale.":"Catégories introuvables : vérifiez l’adresse et que l’API WordPress répond.";return}}
+ pick.innerHTML=`<option value="">Toutes les catégories</option>`+opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");
+ pick.dataset.site=origin;pick.hidden=false;
+}
+
+/* Charge la vraie page web dans le téléphone, avec un léger délai pendant la saisie de l'adresse. */
+let frameBlocked=false, webTimer;
+function mountWeb(){
+ clearTimeout(webTimer);
+ const box=$("phone").querySelector(".pframe[data-src]");if(!box||frameBlocked)return;
+ webTimer=setTimeout(()=>{
+  const f=document.createElement("iframe");f.src=box.dataset.src;f.title="Aperçu de la page web";
+  f.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups");f.referrerPolicy="no-referrer";
+  const sc=box.clientWidth/390;f.style.transform=`scale(${sc})`;f.style.height=(box.clientHeight/sc)+"px";
+  box.appendChild(f);
+ },500);
+}
+document.addEventListener("securitypolicyviolation",e=>{
+ const box=$("phone").querySelector(".pframe[data-src]");if(!box||frameBlocked)return;
+ if(!/frame-src|child-src|default-src/.test(e.effectiveDirective||e.violatedDirective))return;
+ try{if(new URL(e.blockedURI).origin!==new URL(box.dataset.src).origin)return}catch(err){return}
+ frameBlocked=true;renderPhone();
+});
+$("phone").addEventListener("click",e=>{
+ const t=e.target.closest("[data-tab],[data-open],[data-pv],[data-rail],[data-art],[data-rub],[data-view],[data-mos]");if(!t)return;
+ if(t.dataset.pv==="closeviewer"){pv.viewer=null;renderPhone();return}
+ if(e.target.closest("[data-sound]")){pv.ytSound=!pv.ytSound;const b=e.target.closest("[data-sound]");
+  $("phone").querySelectorAll("[data-sound]").forEach(x=>{x.innerHTML=ic(pv.ytSound?"sound":"mute",26,2);x.setAttribute("aria-label",pv.ytSound?"Couper le son":"Activer le son")});
+  $("phone").querySelectorAll(".st-yt iframe").forEach(f=>ytCmd(f,pv.ytSound?"unMute":"mute"));return}
+ if(e.target.closest("[data-like]")){const i=+e.target.closest("[data-like]").dataset.like;pv.likes=pv.likes||{};pv.likes[i]=!pv.likes[i];e.target.closest("[data-like]").setAttribute("aria-pressed",!!pv.likes[i]);return}
+ if(t.dataset.pv==="viewerui"){pv.viewerUI=pv.viewerUI===false;renderPhone();return}
+ if(t.dataset.view!=null){e.preventDefault();const title=$("phone").querySelector(".m-art h4,.pdetail h4");
+  pv.viewer={src:t.dataset.view,cap:t.dataset.cap||t.getAttribute("alt")||"",titre:title?title.textContent:""};pv.viewerUI=true;renderPhone();return}
+ if(t.dataset.rub!=null){pv.rub=+t.dataset.rub;pv.article=null;renderPhone();return}
+ if(t.dataset.art!=null){pv.article=+t.dataset.art;renderPhone();$("phone").querySelector(".p-body").scrollTop=0;return}
+ if(t.dataset.pv==="storyall"){pv.storyCat={nom:"",url:null,all:true};pv.storyIdx=0;pv.storyHint=true;renderPhone();return}
+ if(t.dataset.pv==="storyhome"){pv.storyCat=null;pv.storyIdx=0;pv.article=null;renderPhone();return}
+ if(t.dataset.mos!=null){pv.storyCat=(pv.mosTiles||[])[+t.dataset.mos]||null;pv.storyIdx=0;pv.storyHint=true;renderPhone();return}
+ if(t.dataset.pv==="artback"){pv.article=null;pv.viewer=null;renderPhone();return}
+ if(t.dataset.pv==="reload"){delete feeds[t.dataset.key];pv.article=null;renderPhone();return}
+ pv.article=null;pv.rub=0;pv.viewer=null;pv.storyIdx=0;pv.storyCat=null;
+ if(t.dataset.rail!=null){pv.tab=+t.dataset.rail;sel=pv.tab}
+ else if(t.dataset.tab!=null){pv.tab=+t.dataset.tab;pv.stack=null;if(pv.tab<S.ecrans.length&&!(S.ecrans.length>5&&pv.tab===4))sel=pv.tab}
+ else if(t.dataset.open!=null){const i=+t.dataset.open;sel=i;if(S.navigation==="tiroir"){pv.tab=i;pv.drawer=false}else{pv.stack=i;pv.home=false}}
+ else if(t.dataset.pv==="back"){pv.stack=null;pv.home=true}
+ else if(t.dataset.pv==="menu")pv.drawer=true;
+ else if(t.dataset.pv==="close")pv.drawer=false;
+ renderList();renderEditor();renderPhone();
+});
+$("phone").addEventListener("error",e=>{const im=e.target;if(im&&im.tagName==="IMG"&&im.dataset.fallback&&im.src!==im.dataset.fallback){im.src=im.dataset.fallback;im.dataset.fallback=""}},true);
+function syncSeg(){document.querySelectorAll("[data-plat]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.plat===plat));document.querySelectorAll("[data-pt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pt===ptheme));document.querySelectorAll("[data-dev]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dev===dev))}
+document.querySelectorAll("[data-dev]").forEach(b=>b.addEventListener("click",()=>{dev=b.dataset.dev;pv={tab:Math.min(sel,S.ecrans.length-1),stack:null,drawer:false,home:true};syncSeg();renderPhone()}));
+document.querySelectorAll("[data-plat]").forEach(b=>b.addEventListener("click",()=>{plat=b.dataset.plat;syncSeg();renderPhone()}));
+document.querySelectorAll("[data-pt]").forEach(b=>b.addEventListener("click",()=>{ptheme=b.dataset.pt;syncSeg();renderPhone()}));
+
+bindIdentity();renderNav();renderEditor();renderList();renderPhone();renderChecks();renderJson();
+</script>

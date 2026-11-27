@@ -1,0 +1,23 @@
+.machina-flux .machina-intro{max-width:760px;font-size:14px}
+.machina-catalogue{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:1px solid #c3c4c7;border-left:4px solid #2271b1;padding:10px 12px;margin:12px 0 4px;max-width:100%}
+.machina-catalogue span{font-weight:600}
+.machina-catalogue code{flex:1 1 280px;min-width:0;overflow-wrap:anywhere}
+.machina-panel{margin-top:16px}
+.machina-filter{margin:0 0 10px}
+.machina-table td{vertical-align:middle}
+.machina-table td.name .slug{display:block;color:#646970;font-size:12px}
+.machina-table .num{width:80px;text-align:right;font-variant-numeric:tabular-nums}
+.machina-table td.url code{display:block;font-size:12px;overflow-wrap:anywhere;margin-bottom:6px;background:transparent;padding:0}
+.machina-table td.url .actions{display:flex;gap:6px}
+.machina-table td.other{width:170px}
+.machina-table td.other .button-link{display:block;margin:2px 0}
+.machina-copy.is-copied{box-shadow:0 0 0 2px #00a32a}
+.machina-checks{max-width:860px}
+.machina-checks li{background:#fff;border:1px solid #dcdcde;border-left-width:4px;padding:10px 12px;margin:0 0 8px}
+.machina-checks li .tag{display:inline-block;min-width:78px;font-weight:600;margin-right:8px}
+.machina-checks li.is-ok{border-left-color:#00a32a}
+.machina-checks li.is-warn{border-left-color:#dba617}
+.machina-checks li.is-err{border-left-color:#d63638}
+.machina-checks li.is-info{border-left-color:#72aee6}
+.machina-params{max-width:860px}
+@media (max-width:782px){.machina-table td.other{width:auto}.machina-table .num{width:auto}}
