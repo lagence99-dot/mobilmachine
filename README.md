@@ -7,6 +7,7 @@ La nouvelle version de **LaMachina**, un générateur d'applications iPhone et A
 | `studio/MachinaStudio.html` | **Machina Studio**, le configurateur : identité, navigation, écrans, style Magazine, aperçu iPhone/Android interactif, export de `config.json`. |
 | `wordpress/machina-flux/` | **Machina Flux**, l'extension WordPress qui fournit articles, pages, catégories et vidéos YouTube en JSON pour l'app. |
 | `app-ios/` | **App modèle iPhone** : projet Xcode (Swift/SwiftUI) qui lit `config.json`. Mode d'emploi dans `app-ios/LISEZMOI.md`. |
+| `applications/` | Vos apps, une par dossier, créées par « Nouvelle app.command » (non sauvegardées sur GitHub). |
 | `docs/config-exemple.json` | Un exemple de fichier de configuration produit par le Studio. |
 | `archive/LaMachina-2013.zip` | Le générateur macOS d'origine (2013), conservé pour référence. |
 | `CLAUDE.md` | La mémoire du projet : historique, décisions, état d'avancement, prochaine étape. |
@@ -32,4 +33,4 @@ Prérequis : PHP 7.4 ou plus, WordPress 6.0 ou plus, site en HTTPS.
 
 ## L'app iPhone
 
-Sur votre Mac : `./outils/preparer-app-ios.sh` copie votre `config.json` (dossier Téléchargements) dans l'app et ouvre Xcode. Ensuite ▶ pour la lancer, et *Product > Archive* pour créer le `.ipa`. Détails : `app-ios/LISEZMOI.md`.
+Sur votre Mac, double-cliquez sur **« Nouvelle app.command »** : il copie l'app modèle dans `applications/<nom-de-l-app>/`, y met votre `config.json` (le plus récent de Téléchargements) et ouvre Xcode. Ensuite ▶ pour la lancer, et *Product > Archive* pour créer le `.ipa`. Détails : `app-ios/LISEZMOI.md`.

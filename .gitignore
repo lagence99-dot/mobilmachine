@@ -1,3 +1,4 @@
 dist/
+applications/
 .DS_Store
 *.log

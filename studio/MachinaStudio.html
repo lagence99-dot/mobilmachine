@@ -507,7 +507,7 @@ body.app-mode{padding:0;background:#0d0e12}
         <p class="hint">Le fichier .ipa se crée sur un Mac, avec Xcode. L’app modèle Machina pour iPhone (dossier <code>app-ios</code> du dépôt GitHub <code>mobilmachine</code>) lit ce <code>config.json</code> et devient votre app. Le mode d’emploi détaillé est dans <code>app-ios/LISEZMOI.md</code>.</p>
         <ol class="ipa-steps">
           <li><b>Téléchargez la configuration.</b> <button type="button" id="dlJson">Télécharger config.json</button></li>
-          <li><b>Préparez le projet Xcode</b> sur votre Mac : dans le Terminal, depuis le dossier du dépôt, lancez <code>./outils/preparer-app-ios.sh</code>. Il copie votre <code>config.json</code> (dossier Téléchargements) dans l’app, reprend le nom et l’identifiant, puis ouvre Xcode.</li>
+          <li><b>Créez l’app</b> sur votre Mac : dans le dossier <code>Documents/mobilmachine</code>, double-cliquez sur <b>« Nouvelle app.command »</b>. Il copie l’app modèle dans <code>applications/&lt;nom-de-votre-app&gt;</code>, y met votre <code>config.json</code> (le plus récent de Téléchargements) et ouvre l’app dans Xcode. Refaire la même app la met à jour, sans perdre vos réglages Xcode ni votre icône.</li>
           <li><b>Testez sur votre iPhone, gratuitement :</b> branchez-le au Mac, choisissez-le comme cible et cliquez sur ▶. Activez une fois <i>Réglages &gt; Confidentialité et sécurité &gt; Mode développeur</i>. Avec un identifiant Apple gratuit, l’app reste installée 7 jours.</li>
           <li><b>Exportez l’IPA :</b> menu <i>Product &gt; Archive</i>, puis <i>Distribute App</i>.
             <ul>
