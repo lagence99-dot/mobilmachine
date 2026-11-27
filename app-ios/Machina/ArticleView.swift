@@ -27,7 +27,7 @@ struct ArticleView: View {
                             .tracking(1)
                     }
                     Text(article.titre)
-                        .font(store.theme.font(27))
+                        .font(store.theme.titleFont(27))
                     if article.date != nil {
                         meta(label: "Publié le", value: Fmt.long(article.date))
                     }

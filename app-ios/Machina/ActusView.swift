@@ -162,7 +162,7 @@ struct HeroCard: View {
                     .font(store.theme.font(10, .bold))
                     .tracking(1)
                 Text(article.titre)
-                    .font(store.theme.font(20))
+                    .font(store.theme.titleFont(20))
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -20,6 +20,8 @@ struct AppInfo: Decodable {
 
 struct Design: Decodable {
     var style: String?
+    /// Police des titres : "helvetica", "system", "serif" ou "rounded".
+    var police: String?
 }
 
 struct Navigation: Decodable {
@@ -60,6 +62,25 @@ struct Ecran: Decodable, Identifiable, Hashable {
     var tel: String?
     var documents: [Document]?
     var url: String?
+
+    // Carte du restaurant
+    var devise: String?
+    var sections: [MenuSection]?
+
+    struct MenuSection: Decodable, Hashable, Identifiable {
+        var titre: String
+        var plats: [Plat]
+        var id: String { titre }
+    }
+
+    struct Plat: Decodable, Hashable, Identifiable {
+        var nom: String
+        var prix: String?
+        var description: String?
+        var image: String?
+        var tags: [String]?
+        var id: String { nom + (prix ?? "") }
+    }
 
     struct Accueil: Decodable, Hashable {
         var type: String?
@@ -102,7 +123,8 @@ struct Ecran: Decodable, Identifiable, Hashable {
             "home": "house", "news": "newspaper", "list": "list.bullet", "map": "map",
             "calendar": "calendar", "mail": "envelope", "doc": "doc.text", "pin": "mappin.and.ellipse",
             "globe": "globe", "image": "photo.on.rectangle", "search": "magnifyingglass", "info": "info.circle",
-            "grid": "square.grid.2x2", "star": "star", "bike": "bicycle", "phone": "phone", "play": "play.rectangle"
+            "grid": "square.grid.2x2", "star": "star", "bike": "bicycle", "phone": "phone", "play": "play.rectangle",
+            "fork": "fork.knife", "bag": "bag", "school": "graduationcap", "heart2": "heart"
         ]
         return map[icone] ?? "circle"
     }

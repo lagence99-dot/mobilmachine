@@ -7,6 +7,8 @@ struct Theme {
     var accent: Color
     var colorScheme: ColorScheme?
     var appName: String
+    /// Police des titres choisie dans Machina Studio.
+    var police: String
 
     init(config: AppConfig?) {
         magazine = (config?.design?.style ?? "magazine") == "magazine"
@@ -18,6 +20,18 @@ struct Theme {
         default: colorScheme = nil
         }
         appName = config?.app.nom ?? "Machina"
+        police = config?.design?.police ?? (magazine ? "helvetica" : "system")
+    }
+
+    /// Police des titres (noms d'écrans, grands titres, plats).
+    func titleFont(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
+        if magazine { return font(size, .light, relativeTo: style) }
+        switch police {
+        case "serif": return .system(size: size, weight: .medium, design: .serif)
+        case "rounded": return .system(size: size, weight: .bold, design: .rounded)
+        case "helvetica": return .custom("HelveticaNeue-Light", size: size, relativeTo: style)
+        default: return .system(size: size, weight: .semibold)
+        }
     }
 
     var corner: CGFloat { magazine ? 0 : 14 }

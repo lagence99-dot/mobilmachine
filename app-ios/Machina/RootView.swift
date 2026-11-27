@@ -231,6 +231,7 @@ struct ScreenView: View {
         case "evenements": EvenementsView(ecran: ecran)
         case "pdf": DocumentsView(ecran: ecran)
         case "galerie": GalerieView(ecran: ecran)
+        case "menu": MenuView(ecran: ecran)
         case "carte", "autour": CarteView(ecran: ecran)
         default:
             ContentUnavailableView("Écran non pris en charge", systemImage: "questionmark.square",
