@@ -17,7 +17,7 @@ On ne retrouve pas un projet Xcode à partir d'un `.app`. On a donc **reconstrui
 
 1. **Machina Studio** (`studio/MachinaStudio.html`) : le nouveau configurateur, une page web autonome en un seul fichier. Il remplace LaMachina et produit un `config.json`.
 2. **Machina Flux** (`wordpress/machina-flux/`) : une extension WordPress qui fournit le contenu en JSON pour l'app.
-3. **L'app modèle iPhone + Android** qui lira `config.json` : **pas encore commencée** (prochaine étape, voir plus bas).
+3. **L'app modèle iPhone** (`app-ios/`) : projet Xcode en Swift/SwiftUI qui lit `config.json`. Version d'essai **pas encore compilée** (voir plus bas). L'app Android reste à faire.
 
 ## Machina Studio (configurateur)
 
@@ -65,9 +65,20 @@ On ne retrouve pas un projet Xcode à partir d'un `.app`. On a donc **reconstrui
 - Design : épuré, luxe, typographie fine (Helvetica Light), images pleine largeur, beaucoup de blanc.
 - Livrer des fichiers prêts à l'emploi : le `MachinaStudio.html` local et le zip de l'extension.
 
+## App modèle iPhone (`app-ios/`), version d'essai
+
+- Projet `app-ios/Machina.xcodeproj` (format Xcode 16+, objectVersion 77, dossier `Machina/` synchronisé : tout fichier ajouté dans ce dossier entre automatiquement dans l'app). Swift 5, SwiftUI, iOS 17 minimum, iPhone et iPad, **aucune dépendance**.
+- `Machina/config.json` : la configuration embarquée. Par défaut, une démo branchée sur secretsdemaquillage.fr (À la une, Beauté, Stories avec mosaïque de 6, Le site).
+- Fichiers : `MachinaApp.swift` (chargement de config.json), `Config.swift` (modèle du JSON), `Theme.swift` (style Magazine en Helvetica Neue Light), `Feed.swift` (flux Machina Flux, `wp/v2`, RSS, YouTube via le relais ; mêmes règles d'adresses que le Studio), `RootView.swift` (onglets, tuiles, menu latéral ; `ScreenView` aiguille par type), `ActusView.swift`, `ArticleView.swift`, `StoryView.swift` (mosaïque et flux vertical paginé, `.scrollTargetBehavior(.paging)`), `Screens.swift` (autres écrans, MapKit), `Components.swift` (WKWebView pour le HTML des articles et pour YouTube, AVPlayer en boucle, visionneuse d'images), `Format.swift` (dates en français).
+- `outils/preparer-app-ios.sh` (à lancer sur Mac) : copie `~/Downloads/config.json`, reprend le nom et l'identifiant dans le projet, ouvre Xcode.
+- **Pas encore compilé** : écrit depuis un environnement Linux sans Swift. Seule la syntaxe a été vérifiée (tree-sitter) ; le fichier projet a été relu par un analyseur. La première compilation se fait sur le Mac du client : corriger les erreurs qu'il remonte (captures de la liste d'erreurs de Xcode).
+- Mode d'emploi pour le client : `app-ios/LISEZMOI.md` (clone, script, simulateur, iPhone avec un identifiant Apple gratuit, Archive vers `.ipa`).
+
 ## Prochaine étape
 
-L'**app modèle** iPhone et Android qui lit `config.json` et reproduit l'aperçu : menus, écrans, style Magazine, flux vertical, lecteur YouTube officiel. Piste recommandée : **Flutter** (une base de code pour les deux plateformes), ou bien Swift + Kotlin pour du 100 % natif. Elle se compile sur le Mac du client avec Xcode.
+1. **Première compilation de l'app iPhone** sur le Mac du client, puis correction des erreurs éventuelles.
+2. **App modèle Android** (Kotlin et Jetpack Compose, même `config.json`), pour produire un `.apk`.
+3. Icône générée depuis le Studio (aujourd'hui, une icône « M » provisoire).
 
 **Le client veut pouvoir générer un `.ipa`** pour installer l'app sur un iPhone sans passer par l'App Store. Il faut le prévoir dans l'app modèle :
 - `config.json` est le seul fichier à remplacer.

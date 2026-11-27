@@ -503,11 +503,11 @@ body.app-mode{padding:0;background:#0d0e12}
       </section>
 
       <section class="card" data-step="5" aria-labelledby="h-ipa">
-        <h2 id="h-ipa">App iPhone (.ipa) et Android (.apk) <span class="chip v">app modèle en préparation</span></h2>
-        <p class="hint">Le fichier .ipa ne peut être créé que sur un Mac, avec Xcode et votre compte Apple. Machina Studio prépare tout ce qu’il faut : l’app modèle Machina lit ce <code>config.json</code> et devient votre app. L’app modèle est la prochaine étape du projet ; voici la procédure qui s’appliquera.</p>
+        <h2 id="h-ipa">App iPhone (.ipa) et Android (.apk) <span class="chip v">iPhone : version d’essai · Android : à venir</span></h2>
+        <p class="hint">Le fichier .ipa se crée sur un Mac, avec Xcode. L’app modèle Machina pour iPhone (dossier <code>app-ios</code> du dépôt GitHub <code>mobilmachine</code>) lit ce <code>config.json</code> et devient votre app. Le mode d’emploi détaillé est dans <code>app-ios/LISEZMOI.md</code>.</p>
         <ol class="ipa-steps">
           <li><b>Téléchargez la configuration.</b> <button type="button" id="dlJson">Télécharger config.json</button></li>
-          <li><b>Ouvrez le projet de l’app modèle Machina dans Xcode</b> sur votre Mac et remplacez son fichier <code>config.json</code> par le vôtre. Nom, icône, couleurs et écrans sont repris automatiquement.</li>
+          <li><b>Préparez le projet Xcode</b> sur votre Mac : dans le Terminal, depuis le dossier du dépôt, lancez <code>./outils/preparer-app-ios.sh</code>. Il copie votre <code>config.json</code> (dossier Téléchargements) dans l’app, reprend le nom et l’identifiant, puis ouvre Xcode.</li>
           <li><b>Testez sur votre iPhone, gratuitement :</b> branchez-le au Mac, choisissez-le comme cible et cliquez sur ▶. Activez une fois <i>Réglages &gt; Confidentialité et sécurité &gt; Mode développeur</i>. Avec un identifiant Apple gratuit, l’app reste installée 7 jours.</li>
           <li><b>Exportez l’IPA :</b> menu <i>Product &gt; Archive</i>, puis <i>Distribute App</i>.
             <ul>
@@ -515,7 +515,7 @@ body.app-mode{padding:0;background:#0d0e12}
               <li><i>Release Testing</i> (anciennement Ad Hoc) : un fichier .ipa à installer avec Apple Configurator 2 sur des iPhone enregistrés.</li>
             </ul>
             Ces deux options demandent le compte Apple Developer (99 $/an).</li>
-          <li><b>Android :</b> le même projet produit un <code>.apk</code>, installable directement sur un téléphone pour les tests, et un <code>.aab</code> pour Google Play (compte Google Play Console, 25 $ une seule fois).</li>
+          <li><b>Android</b> (app modèle à venir) : elle produira un <code>.apk</code>, installable directement sur un téléphone pour les tests, et un <code>.aab</code> pour Google Play (compte Google Play Console, 25 $ une seule fois).</li>
         </ol>
       </section>
 

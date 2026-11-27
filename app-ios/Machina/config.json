@@ -1,0 +1,18 @@
+{
+  "format": "machina-config",
+  "version": 2,
+  "app": {
+    "nom": "Secrets de maquillage",
+    "identifiant": "fr.secretsdemaquillage.app",
+    "couleurPrincipale": "#111111",
+    "apparence": "auto"
+  },
+  "design": { "style": "magazine" },
+  "navigation": { "type": "onglets" },
+  "ecrans": [
+    { "id": "s1", "type": "actus", "titre": "À la une", "icone": "news", "fluxType": "wordpress", "fluxSource": "https://secretsdemaquillage.fr", "nombreArticles": 20 },
+    { "id": "s2", "type": "actus", "titre": "Beauté", "icone": "star", "fluxType": "wordpress", "fluxSource": "https://secretsdemaquillage.fr/wp-json/machina/v1/articles?categorie=beaute", "nombreArticles": 20 },
+    { "id": "s3", "type": "story", "titre": "Stories", "icone": "play", "fluxType": "wordpress", "fluxSource": "https://secretsdemaquillage.fr", "nombreArticles": 15, "accueil": { "type": "mosaique", "vignettes": 6 } },
+    { "id": "s4", "type": "web", "titre": "Le site", "icone": "globe", "url": "https://secretsdemaquillage.fr" }
+  ]
+}
