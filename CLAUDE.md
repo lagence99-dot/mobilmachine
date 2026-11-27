@@ -24,7 +24,16 @@ On ne retrouve pas un projet Xcode à partir d'un `.app`. On a donc **reconstrui
 - Un fichier HTML, sans serveur ni installation. Publié aussi comme page privée sur claude.ai : https://claude.ai/artifact/3fQLJsAy8SfqUyg2Ea1xBz
 - **À ouvrir en fichier local sur Mac** pour l'aperçu réel : la page claude.ai interdit les connexions vers d'autres sites (flux, pages web, YouTube ne s'y chargent pas ; un message l'explique).
 - Les réglages sont gardés dans le navigateur (`localStorage`, clé `machina-studio-v3`). On les sauvegarde et les transfère avec « Copier le JSON » / « Importer un config.json ».
-- Étapes : 1. Identité (nom, identifiant, couleur, apparence, icône, **style des pages**) · 2. Navigation · 3. Écrans · Contrôles (règles Apple/Google) · Normes 2026–2027 · 4. `config.json`.
+- **Parcours en 5 étapes (stepper)**, avec boutons Précédent/Suivant et étape mémorisée dans le navigateur. Le client prévoit d'ajouter des réglages à chaque étape, donc la structure doit rester extensible :
+  1. **Identité** : nom, identifiant, couleur, apparence, style des pages, icône (d'autres critères viendront).
+  2. **Navigation** : choix du menu principal (évoluera).
+  3. **Écrans** : choix et réglage des écrans.
+  4. **Vérification** : contrôles Apple/Google, normes 2026–2027, bouton **« Valider l'application »**. La validation enregistre une empreinte de la configuration ; toute modification ultérieure affiche « Modifiée depuis la validation ».
+  5. **Publication** :
+     - **Version HTML consultable** : un seul fichier `.html` qui contient l'app sans l'éditeur. Sur téléphone, l'app occupe tout l'écran ; sur ordinateur, elle s'affiche dans un cadre de téléphone. Les contenus se chargent en direct. Techniquement, c'est le Studio lui-même, avec la configuration intégrée dans `<script id="machina-embedded">`, qui passe en mode `app-mode`.
+     - **App iPhone (.ipa) / Android (.apk)** : la procédure Xcode (test gratuit sur iPhone, puis Archive > Distribute App : TestFlight & App Store, ou Release Testing installé via Apple Configurator 2). Elle sera active quand l'app modèle existera.
+     - **Fichier de configuration** : copier, télécharger, importer `config.json`.
+- Sur la page claude.ai, les téléchargements passent par la capacité d'artifact `downloads` ; en fichier local, par le téléchargement classique du navigateur.
 - **Navigation** (règles 2026) : barre d'onglets (recommandée, 3 à 5 onglets, onglet « Plus » au-delà) ; accueil en tuiles ; menu latéral (déconseillé). Sur grand écran / pliable : barre latérale iOS, rail Android.
 - **Types d'écrans** : Présentation (saisie manuelle **ou** article/page WordPress), Sous-menu, Galerie, **Actualités**, **Flux vertical**, Carte, Liste, Recherche, Événements, Contact, Documents PDF, Autour de moi, Page web. Chaque écran peut être « Sans icône ».
 - **Style « Magazine »** (choix par défaut, voulu par le client) : Helvetica Neue **Light** (Roboto Light sur Android, Arial en repli), noir et blanc, images **pleine largeur**, coins carrés, rubriques horizontales en haut. Inspiré des apps de presse magazine sans en reprendre l'identité.
@@ -59,6 +68,14 @@ On ne retrouve pas un projet Xcode à partir d'un `.app`. On a donc **reconstrui
 ## Prochaine étape
 
 L'**app modèle** iPhone et Android qui lit `config.json` et reproduit l'aperçu : menus, écrans, style Magazine, flux vertical, lecteur YouTube officiel. Piste recommandée : **Flutter** (une base de code pour les deux plateformes), ou bien Swift + Kotlin pour du 100 % natif. Elle se compile sur le Mac du client avec Xcode.
+
+**Le client veut pouvoir générer un `.ipa`** pour installer l'app sur un iPhone sans passer par l'App Store. Il faut le prévoir dans l'app modèle :
+- `config.json` est le seul fichier à remplacer.
+- Test gratuit via Xcode, avec un identifiant Apple et le mode développeur activé sur l'iPhone ; l'app reste installée 7 jours.
+- `.ipa` via Archive > Distribute App, ce qui exige le compte Apple Developer (99 $/an).
+- `.apk` installable directement pour Android.
+
+Un `.ipa` ne peut pas être produit depuis l'environnement Linux de Claude : il faut un Mac avec Xcode (ou un service de build macOS dans le cloud, par exemple Codemagic ou GitHub Actions avec un runner macOS, en option à étudier).
 
 ## Points de vigilance
 

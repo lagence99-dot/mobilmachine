@@ -13,8 +13,11 @@ La nouvelle version de **LaMachina**, un générateur d'applications iPhone et A
 ## Utiliser Machina Studio
 
 1. Téléchargez `studio/MachinaStudio.html` et ouvrez-le en double-cliquant, dans Safari ou Chrome sur Mac.
-2. Configurez l'app, étape par étape. L'aperçu à droite charge vos vrais contenus.
-3. En bas, **Copier le JSON** donne le `config.json` de l'app.
+2. Suivez les 5 étapes : **Identité**, **Navigation**, **Écrans**, **Vérification** (puis « Valider l'application »), **Publication**. L'aperçu à droite charge vos vrais contenus.
+3. À l'étape **Publication** :
+   - **Version HTML consultable** : un fichier `.html` de l'app, à envoyer ou à mettre en ligne pour la faire essayer ;
+   - **`config.json`** : le fichier que lira l'app modèle iPhone et Android ;
+   - la procédure pour créer l'**IPA** avec Xcode (quand l'app modèle sera prête).
 
 Le fichier doit être ouvert **depuis l'ordinateur** pour que l'aperçu charge les flux, les pages web et les vidéos.
 

@@ -81,6 +81,41 @@ pre.json{margin:0;max-height:320px;overflow:auto;background:var(--bg);border:1px
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel);gap:2px}
 .seg button{border:0;padding:5px 10px;font-size:12.5px;border-radius:7px;background:transparent;color:var(--muted)}
 .seg button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+/* Parcours en étapes */
+.stepper{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.stepper::-webkit-scrollbar{display:none}
+.stepper button{flex:1 0 auto;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;background:var(--panel);font-weight:500;min-width:0}
+.stepper .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);color:var(--muted)}
+.stepper .t{display:flex;flex-direction:column;line-height:1.2}
+.stepper .t b{font-size:13.5px}
+.stepper .t small{font-size:11.5px;color:var(--muted)}
+.stepper button[aria-current=step]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.stepper button[aria-current=step] .n{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stepper button.done .n{background:var(--soft);color:var(--ok);border-color:var(--ok)}
+.stepper button.bad .n{color:var(--err);border-color:var(--err)}
+@media (max-width:700px){.stepper .t small{display:none}.stepper button{padding:8px 10px}}
+.col>[data-step][hidden]{display:none!important}
+.stepnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stepnav button[disabled]{visibility:hidden}
+.valbox{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.valbox.ok{border-color:var(--ok)}
+.valbox.err{border-color:var(--err)}
+.valbox .vt{font-weight:700;font-size:15px}
+.ipa-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.ipa-steps ul{margin:6px 0;padding-left:18px}
+.ipa-steps button{margin-left:6px;padding:5px 10px;font-size:12.5px}
+/* Version HTML consultable : l'app seule, sans l'éditeur */
+body.app-mode{padding:0;background:#0d0e12}
+.app-mode .wrap>header,.app-mode .col,.app-mode .side>.row,.app-mode .legend{display:none!important}
+.app-mode .wrap{max-width:none;gap:0}
+.app-mode .grid{display:flex;justify-content:center;align-items:center;min-height:100vh;padding:24px 0}
+.app-mode .side{position:static}
+@media (max-width:520px){
+ .app-mode .grid{padding:0;min-height:0}
+ .app-mode .phone{width:100vw;max-width:100vw;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
+ .app-mode .phone>.p-status{height:env(safe-area-inset-top,0px);padding:0;overflow:hidden;visibility:hidden}
+ .app-mode .p-status::after,.app-mode .p-home-ind{display:none}
+}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
 
@@ -373,8 +408,10 @@ pre.json{margin:0;max-height:320px;overflow:auto;background:var(--bg);border:1px
 
   <div class="grid">
     <div class="col">
-      <section class="card" aria-labelledby="h-id">
-        <h2 id="h-id"><span class="step">Étape 1</span>Identité de l’app</h2>
+      <nav class="stepper" id="stepper" aria-label="Étapes de création de l’app"></nav>
+      <section class="card" data-step="1" aria-labelledby="h-id">
+        <h2 id="h-id"><span class="step">Étape 1 sur 5</span>Identité de l’app</h2>
+        <p class="hint">Les réglages de base de l’app. D’autres critères de paramétrage viendront s’ajouter ici.</p>
         <div class="row">
           <div class="f"><label for="appName">Nom affiché</label><input type="text" id="appName" maxlength="30"></div>
           <div class="f"><label for="bundleId">Identifiant (bundle / package)</label><input type="text" id="bundleId"></div>
@@ -396,14 +433,14 @@ pre.json{margin:0;max-height:320px;overflow:auto;background:var(--bg);border:1px
         </div>
       </section>
 
-      <section class="card" aria-labelledby="h-nav">
-        <h2 id="h-nav"><span class="step">Étape 2</span>Navigation principale</h2>
+      <section class="card" data-step="2" aria-labelledby="h-nav">
+        <h2 id="h-nav"><span class="step">Étape 2 sur 5</span>Navigation principale</h2>
         <p class="hint">Les cinq menus de 2013 sont regroupés en trois modèles, ceux qu’Apple et Google recommandent aujourd’hui.</p>
         <div class="navopts" id="navopts"></div>
       </section>
 
-      <section class="card" aria-labelledby="h-scr">
-        <h2 id="h-scr"><span class="step">Étape 3</span>Écrans <span class="score" id="scrCount"></span></h2>
+      <section class="card" data-step="3" aria-labelledby="h-scr">
+        <h2 id="h-scr"><span class="step">Étape 3 sur 5</span>Écrans <span class="score" id="scrCount"></span></h2>
         <ul class="screens" id="screens"></ul>
         <details id="addBox">
           <summary style="cursor:pointer;font-weight:600;color:var(--accent)">+ Ajouter un écran</summary>
@@ -412,12 +449,18 @@ pre.json{margin:0;max-height:320px;overflow:auto;background:var(--bg);border:1px
         <div class="editor" id="editor"></div>
       </section>
 
-      <section class="card" aria-labelledby="h-chk">
+      <section class="card" data-step="4" aria-labelledby="h-val">
+        <h2 id="h-val"><span class="step">Étape 4 sur 5</span>Vérification et validation</h2>
+        <p class="hint">Avant de publier, l’app est contrôlée selon les règles de l’App Store, de Google Play et d’ergonomie. Corrigez les points bloquants, puis validez.</p>
+        <div class="valbox" id="valbox"></div>
+      </section>
+
+      <section class="card" data-step="4" aria-labelledby="h-chk">
         <h2 id="h-chk"><span class="step">Contrôles</span>Règles des stores et d’ergonomie <span class="score" id="chkScore"></span></h2>
         <ul class="checks" id="checks"></ul>
       </section>
 
-      <section class="card" aria-labelledby="h-norm">
+      <section class="card" data-step="4" aria-labelledby="h-norm">
         <h2 id="h-norm"><span class="step">Normes</span>Ce que l’app modèle respecte en 2026–2027</h2>
         <div class="norms">
           <div><h3>Apple · iOS 26 et suivants</h3><ul>
@@ -443,8 +486,41 @@ pre.json{margin:0;max-height:320px;overflow:auto;background:var(--bg);border:1px
         </div>
       </section>
 
-      <section class="card" aria-labelledby="h-exp">
-        <h2 id="h-exp"><span class="step">Étape 4</span>Fichier de configuration</h2>
+      <section class="card" data-step="5" aria-labelledby="h-pub">
+        <h2 id="h-pub"><span class="step">Étape 5 sur 5</span>Publication</h2>
+        <div class="valbox" id="valbox5"></div>
+        <p class="hint" id="dlNote" hidden>Sur la page claude.ai, les téléchargements sont bloqués. Utilisez les boutons « Copier », ou ouvrez le fichier MachinaStudio.html sur votre Mac pour télécharger directement.</p>
+      </section>
+
+      <section class="card" data-step="5" aria-labelledby="h-html">
+        <h2 id="h-html">Version HTML consultable</h2>
+        <p class="hint">Un seul fichier HTML qui contient l’app telle qu’elle apparaît dans l’aperçu, sans l’éditeur. Il s’ouvre dans n’importe quel navigateur. Sur un téléphone, l’app occupe tout l’écran ; sur ordinateur, elle s’affiche dans un cadre de téléphone. Idéal pour faire valider l’app avant de la publier : envoyez le fichier, ou déposez-le sur votre site (médiathèque ou FTP) et partagez le lien.</p>
+        <div class="row">
+          <button class="primary" id="dlHtml">Télécharger la version HTML</button>
+          <button id="copyHtml">Copier le code HTML</button>
+        </div>
+        <p class="hint">Les articles, pages et vidéos se chargent en direct depuis votre site, comme dans l’app.</p>
+      </section>
+
+      <section class="card" data-step="5" aria-labelledby="h-ipa">
+        <h2 id="h-ipa">App iPhone (.ipa) et Android (.apk) <span class="chip v">app modèle en préparation</span></h2>
+        <p class="hint">Le fichier .ipa ne peut être créé que sur un Mac, avec Xcode et votre compte Apple. Machina Studio prépare tout ce qu’il faut : l’app modèle Machina lit ce <code>config.json</code> et devient votre app. L’app modèle est la prochaine étape du projet ; voici la procédure qui s’appliquera.</p>
+        <ol class="ipa-steps">
+          <li><b>Téléchargez la configuration.</b> <button type="button" id="dlJson">Télécharger config.json</button></li>
+          <li><b>Ouvrez le projet de l’app modèle Machina dans Xcode</b> sur votre Mac et remplacez son fichier <code>config.json</code> par le vôtre. Nom, icône, couleurs et écrans sont repris automatiquement.</li>
+          <li><b>Testez sur votre iPhone, gratuitement :</b> branchez-le au Mac, choisissez-le comme cible et cliquez sur ▶. Activez une fois <i>Réglages &gt; Confidentialité et sécurité &gt; Mode développeur</i>. Avec un identifiant Apple gratuit, l’app reste installée 7 jours.</li>
+          <li><b>Exportez l’IPA :</b> menu <i>Product &gt; Archive</i>, puis <i>Distribute App</i>.
+            <ul>
+              <li><i>TestFlight &amp; App Store</i> : pour faire tester l’app par invitation, puis la publier.</li>
+              <li><i>Release Testing</i> (anciennement Ad Hoc) : un fichier .ipa à installer avec Apple Configurator 2 sur des iPhone enregistrés.</li>
+            </ul>
+            Ces deux options demandent le compte Apple Developer (99 $/an).</li>
+          <li><b>Android :</b> le même projet produit un <code>.apk</code>, installable directement sur un téléphone pour les tests, et un <code>.aab</code> pour Google Play (compte Google Play Console, 25 $ une seule fois).</li>
+        </ol>
+      </section>
+
+      <section class="card" data-step="5" aria-labelledby="h-exp">
+        <h2 id="h-exp">Fichier de configuration</h2>
         <p class="hint">L’app modèle iPhone/Android lit ce fichier <code>config.json</code>. Il remplace les fichiers .txt et .json que LaMachina écrivait dans <code>~/MobileMachina/</code>.</p>
         <div class="row">
           <button class="primary" id="copyJson">Copier le JSON</button>
@@ -453,8 +529,14 @@ pre.json{margin:0;max-height:320px;overflow:auto;background:var(--bg);border:1px
             <button type="button" id="importBtn">Importer un config.json</button></label>
           <button class="ghost" id="resetBtn">Recharger l’exemple</button>
         </div>
-        <pre class="json" id="json" tabindex="0" aria-label="Contenu du fichier config.json"></pre>
+        <details><summary style="cursor:pointer;font-weight:600;color:var(--accent)">Voir le contenu du fichier</summary>
+        <pre class="json" id="json" tabindex="0" aria-label="Contenu du fichier config.json" style="margin-top:10px"></pre></details>
       </section>
+
+      <div class="stepnav">
+        <button type="button" id="prevStep">← Étape précédente</button>
+        <button type="button" class="primary" id="nextStep">Étape suivante →</button>
+      </div>
     </div>
 
     <aside class="side" aria-label="Aperçu">
@@ -464,13 +546,17 @@ pre.json{margin:0;max-height:320px;overflow:auto;background:var(--bg);border:1px
         <div class="seg" role="group" aria-label="Format"><button data-dev="phone" aria-pressed="true">Téléphone</button><button data-dev="wide" aria-pressed="false">Pliable ouvert</button></div>
       </div>
       <div class="phone ios" id="phone"></div>
-      <p class="legend">L’aperçu est interactif : touchez les onglets, les tuiles ou le menu. Les images et les flux sont simulés ; l’app réelle les charge en ligne.</p>
+      <p class="legend">L’aperçu est interactif : touchez les onglets, les tuiles ou le menu. Les contenus viennent de votre site quand ce fichier est ouvert sur votre ordinateur.</p>
     </aside>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<script type="application/json" id="machina-embedded"></script>
 
 <script>
+/* Copie du fichier tel qu'il a été chargé : sert à produire la version HTML consultable. */
+const PRISTINE=document.documentElement.outerHTML;
+const EMB=(()=>{try{const t=document.getElementById("machina-embedded").textContent.trim();return t?JSON.parse(t):null}catch(e){return null}})();
 const ICONS={home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",news:"M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5",
 list:"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",map:"M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14",calendar:"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",
 mail:"M3 6h18v12H3zM3 7l9 6 9-6",doc:"M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",pin:"M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
@@ -522,7 +608,7 @@ function sample(){return{
 
 let S, sel=0, pv={tab:0,stack:null,drawer:false,home:true}, plat="ios", ptheme="light", dev="phone";
 const KEY="machina-studio-v3";
-try{const raw=localStorage.getItem(KEY); if(raw){S=JSON.parse(raw); document.getElementById("saveState").textContent="Brouillon enregistré dans ce navigateur";}}catch(e){}
+if(EMB&&EMB.studio){S=EMB.studio}else try{const raw=localStorage.getItem(KEY); if(raw){S=JSON.parse(raw); document.getElementById("saveState").textContent="Brouillon enregistré dans ce navigateur";}}catch(e){}
 if(!S||!S.ecrans) S=sample();
 /* Répare les textes abîmés par l'ancienne version locale (UTF-8 lu comme Windows-1252 : « Ã© » au lieu de « é »). */
 const CP1252={"€":128,"‚":130,"ƒ":131,"„":132,"…":133,"†":134,"‡":135,"ˆ":136,"‰":137,"Š":138,"‹":139,"Œ":140,"Ž":142,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"˜":152,"™":153,"š":154,"›":155,"œ":156,"ž":158,"Ÿ":159};
@@ -537,9 +623,9 @@ function fixDeep(o){if(Array.isArray(o))return o.map(fixDeep);if(o&&typeof o==="
 {const before=JSON.stringify(S);S=fixDeep(S);if(JSON.stringify(S)!==before){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
 const $=id=>document.getElementById(id);
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("saveState").textContent="Brouillon enregistré dans ce navigateur";}catch(e){}}
+function save(){if(EMB)return;try{localStorage.setItem(KEY,JSON.stringify(S));$("saveState").textContent="Brouillon enregistré dans ce navigateur";}catch(e){}}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),1800)}
-function changed(){save();renderList();renderPhone();renderChecks();renderJson()}
+function changed(){save();renderList();renderPhone();renderChecks();renderJson();if(typeof renderStepper==="function"){renderStepper();renderValidation()}}
 
 /* ---------- Identité ---------- */
 function bindIdentity(){
@@ -917,6 +1003,7 @@ async function loadFeed(key,cands){
  feeds[key]={status:"err",...last,tried:cands};renderPhone();
 }
 function feedError(st){
+ if(EMB)return"Ce contenu n’a pas pu être chargé. Vérifiez votre connexion internet, puis réessayez.";
  if(connectBlocked)return"Sur claude.ai, l’aperçu ne peut pas se connecter à d’autres sites. Ouvrez la version locale (MachinaStudio.html) sur votre Mac, ou collez le JSON dans le champ « Coller le JSON du flux » à gauche.";
  if(st.err==="catalogue")return"Cette adresse est le catalogue des flux, pas un flux d’articles. Cliquez sur « Lister les catégories du site » ou copiez l’adresse d’une catégorie dans le menu Machina de WordPress.";
  if(st.code===404)return`Le site répond 404 : aucun flux à cette adresse. Vérifiez l’adresse, ou que l’extension Machina Flux est bien activée.`;
@@ -924,7 +1011,7 @@ function feedError(st){
  if(st.code)return`Le site répond avec une erreur ${st.code}.`;
  if(st.err==="timeout")return"Le site n’a pas répondu en 12 secondes.";
  if(st.err==="format")return"La réponse n’est ni un flux JSON WordPress ni un flux RSS.";
- return"Le navigateur n’a pas pu lire la réponse du site. Souvent, un cache ou un pare-feu de l’hébergeur retire l’autorisation de lecture (CORS). Installez Machina Flux 0.1.2, videz le cache du site, ou collez le JSON à gauche.";
+ return"Le navigateur n’a pas pu lire la réponse du site. Souvent, un cache ou un pare-feu de l’hébergeur retire l’autorisation de lecture (CORS). Mettez à jour l’extension Machina Flux, videz le cache du site, ou collez le JSON du flux à l’étape 3.";
 }
 const triedLinks=st=>(st.tried||[]).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--a);overflow-wrap:anywhere">${esc(u.replace(/^https:\/\//,""))}</a>`).join("<br>");
 const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.now()-t)/60000);
@@ -1199,5 +1286,74 @@ document.querySelectorAll("[data-dev]").forEach(b=>b.addEventListener("click",()
 document.querySelectorAll("[data-plat]").forEach(b=>b.addEventListener("click",()=>{plat=b.dataset.plat;syncSeg();renderPhone()}));
 document.querySelectorAll("[data-pt]").forEach(b=>b.addEventListener("click",()=>{ptheme=b.dataset.pt;syncSeg();renderPhone()}));
 
+/* ---------- Parcours en 5 étapes ---------- */
+const STEPS=[["Identité","Nom, icône, style"],["Navigation","Menu principal"],["Écrans","Contenus de l’app"],["Vérification","Règles et validation"],["Publication","HTML, IPA, config"]];
+let step=1;try{step=Math.min(5,Math.max(1,+localStorage.getItem("machina-step")||1))}catch(e){}
+function renderStepper(){
+ const errs=checks().filter(x=>x.l==="err").length;
+ $("stepper").innerHTML=STEPS.map(([t,d],i)=>{const n=i+1,cls=[n<step?"done":"",n===4&&errs?"bad":""].join(" ");
+  return`<button type="button" data-goto="${n}" class="${cls}" ${n===step?'aria-current="step"':""}><span class="n">${n<step&&!(n===4&&errs)?"✓":n}</span><span class="t"><b>${t}</b><small>${n===4&&errs?errs+" à corriger":d}</small></span></button>`}).join("");
+}
+function showStep(n,scroll){step=n;try{localStorage.setItem("machina-step",n)}catch(e){}
+ document.querySelectorAll(".col>[data-step]").forEach(el=>el.hidden=+el.dataset.step!==n);
+ $("prevStep").disabled=n===1;$("nextStep").disabled=n===5;
+ if(n<5)$("nextStep").textContent=`Étape suivante : ${STEPS[n][0]} →`;
+ if(n>1)$("prevStep").textContent=`← ${STEPS[n-2][0]}`;
+ renderStepper();renderValidation();
+ if(scroll)$("stepper").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("stepper").addEventListener("click",e=>{const b=e.target.closest("[data-goto]");if(b)showStep(+b.dataset.goto,true)});
+$("prevStep").addEventListener("click",()=>showStep(step-1,true));
+$("nextStep").addEventListener("click",()=>showStep(step+1,true));
+
+/* ---------- Validation ---------- */
+const fingerprint=()=>JSON.stringify(exportObj());
+function validationState(){const v=S.validation;if(!v)return"none";return v.empreinte===fingerprint()?"ok":"changed"}
+function renderValidation(){
+ const errs=checks().filter(x=>x.l==="err"),warns=checks().filter(x=>x.l==="warn"),st=validationState();
+ const when=S.validation?new Date(S.validation.date).toLocaleString("fr-FR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"";
+ let cls,title,text;
+ if(errs.length){cls="err";title=`${errs.length} point${errs.length>1?"s":""} bloquant${errs.length>1?"s":""} à corriger`;text="Ils sont listés juste en dessous. L’app ne peut pas être validée tant qu’ils restent.";}
+ else if(st==="ok"){cls="ok";title="Application validée";text=`Validée le ${when}. Vous pouvez passer à la publication.`;}
+ else if(st==="changed"){cls="";title="Modifiée depuis la validation";text=`Validée le ${when}, puis modifiée. Validez de nouveau avant de publier.`;}
+ else{cls="";title="Prête à être validée";text=warns.length?`Aucun point bloquant. ${warns.length} conseil${warns.length>1?"s":""} à étudier (facultatif).`:"Aucun point bloquant ni conseil.";}
+ const html=`<span class="vt">${title}</span><span class="hint" style="font-size:13.5px">${text}</span>`;
+ $("valbox").className="valbox "+cls;$("valbox").innerHTML=html+(errs.length?"":`<div class="row"><button class="primary" id="validateBtn">${st==="ok"?"Valider de nouveau":"Valider l’application"}</button></div>`);
+ $("valbox5").className="valbox "+cls;$("valbox5").innerHTML=html+(st==="ok"?"":`<div class="row"><button data-goto-step="4">Aller à la vérification</button></div>`);
+}
+document.addEventListener("click",e=>{
+ if(e.target.id==="validateBtn"){if(checks().some(x=>x.l==="err"))return;S.validation={date:new Date().toISOString(),empreinte:fingerprint()};save();renderValidation();renderStepper();toast("Application validée");}
+ const g=e.target.closest("[data-goto-step]");if(g)showStep(+g.dataset.gotoStep,true);
+});
+
+/* ---------- Exports : version HTML et config.json ---------- */
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+if(inFrame&&location.protocol!=="file:")$("dlNote").hidden=false;
+const slug=t=>(t||"app").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"app";
+/* Sur claude.ai : téléchargement par la capacité « downloads ». En fichier local : téléchargement classique du navigateur. */
+let DL=null;
+function askDownloads(){if(!(window.claude&&window.claude.use))return Promise.resolve(null);return window.claude.use("downloads").then(d=>{DL=d;if(d)$("dlNote").hidden=true;return d}).catch(()=>null)}
+askDownloads();
+async function download(name,text,type){
+ if(!DL&&inFrame)await askDownloads();
+ if(DL){try{await DL.save({filename:name,data:text});toast(`${name} enregistré`)}catch(e){toast(e&&e.code==="declined"?"Téléchargement annulé":"Téléchargement impossible ici : utilisez « Copier » ou la version locale")}return}
+ const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast(`${name} enregistré dans Téléchargements`)}
+function copyText(text,okMsg){navigator.clipboard.writeText(text).then(()=>toast(okMsg)).catch(()=>toast("Copie refusée par le navigateur : utilisez la version locale"))}
+function buildAppHtml(){
+ const data={studio:S,config:exportObj(),genereLe:new Date().toISOString()};
+ const json=JSON.stringify(data).replace(/</g,"\\u003c");
+ let h=PRISTINE.replace(/<script\b[^>]*\bsrc=[^>]*><\/script>/gi,"");
+ h=h.replace(/(<script type="application\/json" id="machina-embedded">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+ h=h.replace(/<title>[^<]*<\/title>/,`<title>${esc(S.app.nom||"Mon app")}</title>`);
+ return"<!doctype html>\n"+h;
+}
+$("dlHtml").addEventListener("click",()=>download(slug(S.app.nom)+".html",buildAppHtml(),"text/html"));
+$("copyHtml").addEventListener("click",()=>copyText(buildAppHtml(),"Code HTML copié : collez-le dans un fichier .html"));
+$("dlJson").addEventListener("click",()=>download("config.json",JSON.stringify(exportObj(),null,2),"application/json"));
+
+/* Version HTML consultable : l'app seule. */
+if(EMB){document.body.classList.add("app-mode");plat=/android/i.test(navigator.userAgent)?"android":"ios";document.title=S.app.nom||document.title;}
+
 bindIdentity();renderNav();renderEditor();renderList();renderPhone();renderChecks();renderJson();
+showStep(step,false);
 </script>
